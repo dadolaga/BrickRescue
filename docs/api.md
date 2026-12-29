@@ -6,9 +6,9 @@ All endpoints are under `/api` and use JSON. Every change to pieces includes `re
 
 | Phase | Method | Path | Purpose |
 |---|---|---|---|
-| 1 | POST | `/catalog/import` | Start the import |
+| 1 | POST | `/catalog/import` | Start the import in the background. Its progress is in `/status` |
 | 1 | GET | `/status` | State of the database, the catalog and, from phase 5, Brickognize |
-| 1 | GET | `/catalog/sets/{number}` | Preview. `60320` looks up `60320-1` and the other variants |
+| 1 | GET | `/catalog/sets/{number}` | Preview and next free container. `60320` looks up `60320-1` and the other variants |
 | 1 | GET, POST | `/sets` | List my sets; add a set |
 | 1 | GET, PATCH, DELETE | `/sets/{id}` | Details; status and checkboxes; remove the set |
 | 2 | POST | `/sets/{id}/counts` | Add or remove pieces: `delta` or `all: true` |
@@ -50,11 +50,15 @@ POST /api/placements
 
 ## Responses
 
+Errors contain a `code`. The Italian message is written by the web app.
+
 | Response | When |
 |---|---|
 | 201 | Saved. Contains `operationId` and the updated sets |
 | 400 | Invalid data |
 | 404 | The set, piece or action does not exist |
+| 404 `catalog_empty` | The catalog has not been imported yet |
+| 409 `import_running` | An import is already running |
 | 409 `slot_taken` | The place is no longer free. Contains `newAllocations` |
 | 409 `already_moved` | Cannot undo, the pieces have already been moved |
 | 503 `recognition_unavailable` | Brickognize does not answer |

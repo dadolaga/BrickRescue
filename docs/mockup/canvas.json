@@ -258,6 +258,50 @@
       "is_interactive": true
     },
     {
+      "file": "PcAggiungi.dc.html",
+      "x": 0,
+      "y": 3320,
+      "w": 1280,
+      "h": 720,
+      "title": "PC: aggiungi un set",
+      "expand": "fill",
+      "page": "grandi",
+      "is_interactive": true
+    },
+    {
+      "file": "PcModifica.dc.html",
+      "x": 1360,
+      "y": 3320,
+      "w": 1280,
+      "h": 720,
+      "title": "PC: modifica un set",
+      "expand": "fill",
+      "page": "grandi",
+      "is_interactive": true
+    },
+    {
+      "file": "PcTogli.dc.html",
+      "x": 2720,
+      "y": 3320,
+      "w": 1280,
+      "h": 720,
+      "title": "PC: togli un set",
+      "expand": "fill",
+      "page": "grandi",
+      "is_interactive": true
+    },
+    {
+      "file": "PcCorreggi.dc.html",
+      "x": 4080,
+      "y": 3320,
+      "w": 1280,
+      "h": 720,
+      "title": "PC: correggi il vassoio",
+      "expand": "fill",
+      "page": "grandi",
+      "is_interactive": true
+    },
+    {
       "file": "PcStato.dc.html",
       "x": 1360,
       "y": 2100,
@@ -1109,6 +1153,16 @@
       "w": 300,
       "text": "L’avviso compare sopra qualsiasi schermata, con l’app aperta. In Play, toccalo per sentire il suono.",
       "page": "telefono"
+    },
+    {
+      "id": "t2",
+      "x": 0,
+      "y": 3070,
+      "w": 240,
+      "maxW": 2600,
+      "text": "Finestre di dialogo su PC",
+      "kind": "title1",
+      "page": "grandi"
     }
   ],
   "launch": {

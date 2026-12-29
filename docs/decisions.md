@@ -19,3 +19,7 @@
 | 2026-12-29 | Phase 0 scripts are single C# files in `tools/`, run with `dotnet run` |
 | 2026-12-29 | Rebrickable CSV files only, without API and key: they include the BrickLink codes |
 | 2026-12-29 | Davide sends the test photos to Brickognize himself, with hidden data removed |
+| 2026-12-29 | The whole Rebrickable catalog is imported, so any set can be added without waiting |
+| 2026-12-29 | The first import starts from a button, also on the phone, not on its own |
+| 2026-12-29 | The menu shows only the sections that already exist. On the phone the bottom bar appears from the second one |
+| 2026-12-29 | Until counting exists, "I miei set" shows the pieces of each set and no percentages |

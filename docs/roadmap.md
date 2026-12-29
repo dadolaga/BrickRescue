@@ -35,16 +35,16 @@ Mockup names below are the titles of the frames in the mockups.
 
 **Goal:** the app running on the server with Davide's sets.
 
-- [ ] GitHub repository, .NET solution, React project, Dockerfile and Docker Compose
-- [ ] Catalog tables and `owned_set`, with migrations
-- [ ] Catalog import with visible progress
-- [ ] "I miei set" for phone and PC
-- [ ] Add a set by number, with preview, status and container number
-- [ ] Switch between built and to be sorted; remove with one confirmation
-- [ ] Set page with images, colors, codes and quantities
-- [ ] Italian dictionary for colors and categories
-- [ ] Credit to Rebrickable as the source of the data
-- [ ] "Stato del server"
+- [x] GitHub repository, .NET solution, React project, Dockerfile and Docker Compose
+- [x] Catalog tables and `owned_set`, with migrations
+- [x] Catalog import with visible progress
+- [x] "I miei set" for phone and PC
+- [x] Add a set by number, with preview, status and container number
+- [x] Switch between built and to be sorted; remove with one confirmation
+- [x] Set page with images, colors, codes and quantities
+- [x] Italian dictionary for colors and categories
+- [x] Credit to Rebrickable as the source of the data
+- [x] "Stato del server"
 
 **Mockups:** I miei set, Aggiungi un set, Togli un set, PC: i miei set, PC: stato del server.
 **Not included:** counting, people's names, real time.

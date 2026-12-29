@@ -32,10 +32,10 @@ Ask Davide before adding others.
 
 ## Repository
 
-Private GitHub repository `riordina-lego`.
+Private GitHub repository `BrickRescue`.
 
 ```text
-riordina-lego/
+BrickRescue/
 ├── README.md
 ├── CLAUDE.md
 ├── docs/
@@ -43,11 +43,12 @@ riordina-lego/
 ├── Dockerfile              # builds frontend and backend into one image
 ├── .env.example
 ├── tools/                  # phase 0 scripts
-├── server/
-│   ├── Riordina.Domain/    # assignment rule, no database or network
+├── server/                 # Riordina.slnx
+│   ├── Riordina.Domain/    # counting and assignment rules, no database or network
 │   ├── Riordina.Api/       # endpoints, SignalR, import, external services
 │   └── Riordina.Tests/
 └── web/
+    ├── public/fonts/       # Barlow, served by the app
     └── src/
         ├── api/            # client and types
         ├── components/     # piece card, search bar, container
@@ -67,6 +68,24 @@ riordina-lego/
 - With the `postgres:18` image, mount the volume at `/var/lib/postgresql`, no longer at `/var/lib/postgresql/data`.
 - Database migrations run when the app starts.
 - Passwords and keys never go into Git. Only `.env.example` does.
+
+## Running the app
+
+Only Docker is needed.
+
+1. Copy `.env.example` to `.env` and set `DB_PASSWORD`.
+2. Run `docker compose up -d --build`. The same command installs a new version and keeps the data.
+3. Open `http://<server address>:8090` and download the catalog from the first screen. It takes about a minute and needs internet access.
+
+`docker compose down` stops the app and keeps the data. Adding `-v` deletes the database.
+
+For development, run `npm run dev` in `web/`: the pages come from Vite and the data from the app in Docker. The tests run with `dotnet test server/Riordina.slnx`. A new migration is created in `server/` with `dotnet ef migrations add <Name> -p Riordina.Api -o Data/Migrations`.
+
+## Phone, tablet and PC
+
+- Below 700 px of width the app uses the phone layout, above it the side menu.
+- The sections for PC only appear when the main pointer is a mouse. This is how a large tablet is told apart from a PC.
+- The pages show images straight from Rebrickable, so the devices also need internet access.
 
 ## Limits of HTTP
 
