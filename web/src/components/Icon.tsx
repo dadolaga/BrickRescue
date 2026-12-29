@@ -1,0 +1,18 @@
+const paths = {
+  back: 'M15 5l-7 7 7 7',
+  next: 'M9 5l7 7-7 7',
+  plus: 'M12 4v16M4 12h16',
+  close: 'M6 6l12 12M18 6L6 18',
+  check: 'M4 12.5l5 5L20 6.5',
+  warning: 'M12 4l9 16H3zM12 10v4M12 17v.5',
+  brick: 'M3 9h18v11H3zM6 9V5h4v4M14 9V5h4v4',
+};
+
+export function Icon({ name, size = 24 }: { name: keyof typeof paths; size?: number }) {
+  return (
+    <svg className="icon" aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+      <path d={paths[name]} />
+    </svg>
+  );
+}

@@ -30,7 +30,7 @@ The user interface is in Italian.
 
 ## Status
 
-Planning is complete and the external services have been checked. The app has not been built yet.
+The app runs and sets can be added and viewed. Counting pieces comes next.
 
 ## Documentation
 

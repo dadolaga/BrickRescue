@@ -1,0 +1,47 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.EntityFrameworkCore;
+using Riordina.Api;
+using Riordina.Api.Catalog;
+using Riordina.Api.Data;
+using Riordina.Api.Sets;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(builder.Configuration.GetConnectionString("Db")));
+builder.Services.AddSingleton<CatalogImporter>();
+builder.Services.AddHttpClient<RebrickableFiles>(http =>
+{
+    http.BaseAddress = new Uri("https://cdn.rebrickable.com/media/downloads/");
+    http.Timeout = TimeSpan.FromMinutes(5);
+    http.DefaultRequestHeaders.UserAgent.ParseAdd("riordina/1.0");
+});
+builder.Services.ConfigureHttpJsonOptions(o =>
+    o.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower, allowIntegerValues: false)));
+builder.Services.AddResponseCompression();
+
+var app = builder.Build();
+
+await using (var scope = app.Services.CreateAsyncScope())
+    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+
+app.UseResponseCompression();
+app.UseDefaultFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    // Vite puts a hash in the names of the files in "assets", so those never change. The page must always be fresh.
+    OnPrepareResponse = c => c.Context.Response.Headers.CacheControl =
+        c.Context.Request.Path.StartsWithSegments("/assets") ? "public, max-age=31536000, immutable" : "no-cache",
+});
+
+var api = app.MapGroup("/api");
+api.MapCatalog();
+api.MapSets();
+api.MapFallback(() => Errors.NotFound("not_found"));
+
+app.MapFallbackToFile("index.html", new StaticFileOptions
+{
+    OnPrepareResponse = c => c.Context.Response.Headers.CacheControl = "no-cache",
+});
+
+app.Run();

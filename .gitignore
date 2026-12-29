@@ -1,3 +1,14 @@
 # Files downloaded or produced by the phase 0 scripts, and personal photos
 /tools/data/
 /tools/photos/
+
+# Passwords
+.env
+
+# Build output
+bin/
+obj/
+node_modules/
+/web/dist/
+/server/Riordina.Api/wwwroot/
+.vs/

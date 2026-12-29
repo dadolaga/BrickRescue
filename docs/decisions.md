@@ -23,3 +23,4 @@
 | 2026-12-29 | The first import starts from a button, also on the phone, not on its own |
 | 2026-12-29 | The menu shows only the sections that already exist. On the phone the bottom bar appears from the second one |
 | 2026-12-29 | Until counting exists, "I miei set" shows the pieces of each set and no percentages |
+| 2026-12-29 | Adding and removing a set happen in a window above the page. Pages use the full width of the screen |

@@ -13,6 +13,7 @@ The app must be fast and need no thinking. This is a requirement, not a finishin
 - **Instant search.** The full list is loaded once and filtered in the browser.
 - **No confirmation dialogs,** except when removing a set. Mistakes are fixed with undo.
 - **The list does not jump.** It is sorted when opened or filtered, then items stay in place while counting.
+- **The whole screen is used.** Pages have no maximum width: a larger screen shows more sets and more pieces.
 - **Large targets.** At least 44 px, reachable with one hand on the phone.
 
 ## Screens
@@ -29,6 +30,10 @@ The app must be fast and need no thinking. This is a requirement, not a finishin
 | Stato del server | No | No | Yes | Services and catalog |
 
 Navigation is a bottom bar on the phone and a side menu on tablet and PC. "Vassoio" always shows how many pieces are in the tray.
+
+## Windows
+
+"Aggiungi un set" and "Togli il set" open in a window above the page, which stays visible behind it. On the phone the window fills the screen. It closes with the X, with a tap outside, or with the back button of the device.
 
 ## Piece card on PC
 
