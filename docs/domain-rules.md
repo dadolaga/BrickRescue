@@ -1,0 +1,83 @@
+# Domain rules
+
+## Terms
+
+| Term | Meaning |
+|---|---|
+| Piece | Exact Rebrickable part number plus color. Two mold variants are two different pieces |
+| Expected | Normal pieces of a set, without spares, minifigures and stickers |
+| Found | Normal pieces recorded in the set's container |
+| Missing | Expected − found |
+| To find | Sum of the missing pieces of all sets to be sorted − pieces in the tray, never below zero |
+| Percentage | Found ÷ expected, rounded down. It is 100% only when nothing is missing |
+| Container | Numbered box, one for each set to be sorted |
+| Tray | Single shared place for pieces that were found but not yet put away |
+| Extra ("In più") | Container for pieces that no set needs |
+
+## What counts
+
+- **Built sets** are complete and receive no pieces.
+- **Spares** stay with their set but do not count towards the percentage.
+- **Minifigures** are not counted. Their pieces go in the set's container.
+- **Instructions, stickers and box** are three checkboxes, outside the percentage.
+
+## Assignment rule
+
+Only sets to be sorted take part. Built and removed sets do not.
+
+1. Candidates are the sets missing at least one unit of the piece.
+2. The highest percentage wins.
+3. If tied, the set with fewer expected pieces wins.
+4. If still tied, the lowest container number wins.
+5. If there are more pieces than the winner needs, the rest goes to the next candidate, in the same order.
+6. For what is left, look for sets that list the piece as a spare not yet found, in the same order. Record it as a spare.
+7. For what is still left, if it is a minifigure piece, the app shows the possible sets and the person chooses. It is not counted.
+8. Everything else goes to "In più".
+
+Compare percentages as whole numbers (`foundA × expectedB` against `foundB × expectedA`), not as rounded values.
+
+| Case | Set A, 100 pieces | Set B, 50 pieces | Set C, 200 pieces | Result |
+|---|---|---|---|---|
+| Start, needed by A and B | 0% | 0% | not needed | **B** |
+| A is further ahead | 40% | 20% | not needed | **A** |
+| C is further ahead but already has the piece | 40% | 20% | 90% | **A** |
+| B is built | 0% | built | not needed | **A** |
+| Needed only as a spare of B | already complete | spare missing | not needed | **B**, as a spare |
+| Needed by no one | already complete | already complete | already complete | **In più** |
+| 6 pieces: A is missing 4, B is missing 12 | 77% | 31% | not needed | **4 in A, 2 in B** |
+
+## Tray
+
+- A piece in the tray is no longer to be found, but it counts towards a percentage only once it reaches a container.
+- A piece in the tray does not belong to a set yet. The app works out the containers every time it shows the tray.
+- The list is in order of arrival. New pieces are added at the bottom on their own.
+- If more units arrive of a piece already in the list, the quantity changes on the same row.
+- Correcting means entering how many pieces are really there. If there are fewer, the missing ones go back to the pieces to find.
+
+## Several people at once
+
+- Every tap is saved as an addition or a removal, never as a total. If two people add 2 and 3, the result is +5.
+- "Ci sono tutti" and "Trovati tutti" are computed by the server from what is missing at that moment.
+- If someone else has taken the proposed place, the server saves nothing and answers with the new containers.
+- If only the order of the percentages has changed and the place is still free, the server accepts: the person has already put the piece where the app said.
+- "Lo cerco io" expires after 10 minutes without activity by that person on that piece.
+
+## Undo
+
+- Undo reverses a whole action, even when it involves several containers.
+- It applies to the last action of the person who presses it, not to other people's.
+- It adds the opposite movements. History is never deleted.
+- If the pieces have moved in the meantime, for example from the tray to a container, the app says so and does not undo.
+
+## Adding, building and removing a set
+
+- The same set can be owned in several copies, each with its own container.
+- A set to be sorted gets the lowest free container number.
+- When it becomes built, its container is freed and the set is complete.
+- When it goes back to being sorted, it gets a container and keeps its previous counts.
+- When it is removed, it leaves the app with all its pieces. The tray and the other sets do not change. If it is added again, it starts from zero.
+
+## Side effects to know about
+
+- At the start, shared pieces almost always go to small sets, which are completed first. If pieces are lost, the gaps end up in the large sets.
+- An almost identical piece does not replace the expected one. It goes to another set or to "In più", and the original stays missing.

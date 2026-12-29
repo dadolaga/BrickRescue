@@ -1,0 +1,56 @@
+# Data model
+
+## Catalog
+
+Imported from Rebrickable.
+
+| Table | Fields |
+|---|---|
+| `catalog_set` | `set_num` PK, `name`, `year`, `num_parts`, `image_url` |
+| `part` | `part_num` PK, `name`, `category` |
+| `color` | `id` PK, `name`, `rgb`, `is_trans` |
+| `set_part` | `set_num`, `part_num`, `color_id`, `kind`, `quantity`, `image_url`. PK on the first four |
+| `part_alias` | `bricklink_id`, `part_num`. PK on both |
+| `color_alias` | `color_id` PK, `bricklink_color_id` |
+
+`kind` is `normal`, `spare`, `minifig` or `sticker`.
+
+## App data
+
+| Table | Fields |
+|---|---|
+| `owned_set` | `id` PK, `set_num`, `status` (`to_sort`, `built`), `bin_number`, `has_instructions`, `has_stickers`, `has_box`, `created_at`, `removed_at` |
+| `person` | `id` PK, `name`, unique ignoring case |
+| `operation` | `id` PK = the client's `requestId`, `type`, `person_id`, `created_at`, `undoes_operation_id` unique |
+| `movement` | `id` PK, `operation_id`, `place` (`tray`, `bin`, `extra`), `owned_set_id` only for `bin`, `part_num`, `color_id`, `kind`, `quantity` not zero |
+| `search_claim` | `id` PK, `person_id`, `part_num`, `color_id`, `owned_set_id` empty when global, `expires_at` |
+
+- `bin_number` is unique among the sets that are present and to be sorted.
+- Found pieces are not a column: they are the sum of the movements.
+- From tray to container means two movements in the same operation: −4 `tray`, +4 `bin`.
+- `person_id` may be empty until phase 3, when people choose a name.
+- No sum may become negative.
+
+## How a change is saved
+
+1. Open a transaction and take a single lock with `pg_advisory_xact_lock`. With few people this is enough and avoids conflicts.
+2. If the `requestId` already exists, return the current state without saving again.
+3. Recompute free places and quantities.
+4. If there is no place left, answer 409 with the new proposal.
+5. Save the operation and its movements, commit, then notify the other devices.
+
+## Catalog import
+
+Files used: `sets`, `parts`, `part_categories`, `colors`, `inventories`, `inventory_parts`, `inventory_minifigs`, `inventory_sets`.
+
+- A set can have several inventory versions, not always starting from 1. Use the highest.
+- `is_spare` true becomes `spare`.
+- Minifigure pieces come from `inventory_minifigs` and then from the minifigure's own inventory, multiplying the quantities. They become `minifig`.
+- Sets contained in other sets, `inventory_sets`, are expanded in the same way.
+- Pieces in the sticker category become `sticker`.
+- Rows with the same set, piece, color and kind are added together.
+- The import can be repeated without creating duplicates. Pieces and colors used by movements are never deleted.
+
+## Similar colors
+
+Similar colors have a CIEDE2000 distance of at most 20 on the `rgb` value and the same transparency. Show at most 6, closest first.

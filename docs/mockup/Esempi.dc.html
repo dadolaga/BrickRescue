@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Esempi di chiamate</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+body{margin:0}
+a{color:#0a4f8f}a:hover{color:#073a6a}
+
+</style>
+</helmet>
+<div style="width: 1280px; height: 820px; overflow: hidden; box-sizing: border-box; background: #e9edf1; color: #14202b; font-family: Barlow, sans-serif; display: flex; flex-direction: column">
+<div style="padding: 56px 64px; display: flex; flex-direction: column; gap: 24px"><h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 44px; line-height: 46px">Sei mattoni rossi 2×4, due contenitori</h1><div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: start"><div style="display: flex; flex-direction: column; gap: 24px"><section style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 20px">Richiesta</h2><div style="font-size: 16px; line-height: 22px">Se la rete cade e la richiesta riparte, lo stesso requestId non conta due volte.</div><pre style="margin: 0; background: #14202b; color: #ffffff; border-radius: 10px; padding: 18px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; line-height: 20px; white-space: pre-wrap">POST /api/placements
+{
+  "requestId": "[UUID]",
+  "personId": 1,
+  "partNum": "3001",
+  "colorId": 4,
+  "allocations": [
+    { "place": "bin", "ownedSetId": 1, "quantity": 4 },
+    { "place": "bin", "ownedSetId": 2, "quantity": 2 }
+  ]
+}</pre></section><section style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 20px">Riconoscimento</h2><div style="font-size: 16px; line-height: 22px">Le proposte nei miei set vengono prima. La persona conferma sempre.</div><pre style="margin: 0; background: #14202b; color: #ffffff; border-radius: 10px; padding: 18px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; line-height: 20px; white-space: pre-wrap">POST /api/recognitions   (foto)
+200 OK
+{
+  "candidates": [
+    { "partNum": "3069b", "inMySets": 2 },
+    { "partNum": "3069a", "inMySets": 0 }
+  ],
+  "unmapped": []
+}
+503 se il servizio non risponde</pre></section></div><div style="display: flex; flex-direction: column; gap: 24px"><section style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 20px">Risposta</h2><div style="font-size: 16px; line-height: 22px">Il server ricontrolla la regola in una transazione, poi avvisa tutti.</div><pre style="margin: 0; background: #14202b; color: #ffffff; border-radius: 10px; padding: 18px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; line-height: 20px; white-space: pre-wrap">201 Created
+{
+  "operationId": "[UUID]",
+  "sets": [
+    { "bin": 1, "found": 168, "percent": 79 },
+    { "bin": 2, "found": 153, "percent": 31 }
+  ]
+}</pre></section><section style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 20px">Se un’altra persona è arrivata prima</h2><div style="font-size: 16px; line-height: 22px">Non viene salvato nulla. L’app mostra il nuovo contenitore.</div><pre style="margin: 0; background: #14202b; color: #ffffff; border-radius: 10px; padding: 18px; font-family: 'IBM Plex Mono', monospace; font-size: 14px; line-height: 20px; white-space: pre-wrap">409 Conflict
+{
+  "reason": "slot_taken",
+  "newAllocations": [
+    { "place": "bin", "ownedSetId": 2, "quantity": 6 }
+  ]
+}</pre></section></div></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+state = {};
+
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

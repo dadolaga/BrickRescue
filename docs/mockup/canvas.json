@@ -1,0 +1,1132 @@
+{
+  "artboards": [
+    {
+      "file": "Ingresso.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Chi smista?",
+      "page": "telefono",
+      "is_interactive": true
+    },
+    {
+      "file": "Main.dc.html",
+      "x": 660,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "I miei set",
+      "page": "telefono",
+      "is_interactive": true
+    },
+    {
+      "file": "Aggiungi.dc.html",
+      "x": 1320,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Aggiungi un set",
+      "page": "telefono",
+      "is_interactive": true
+    },
+    {
+      "file": "Verifica.dc.html",
+      "x": 1320,
+      "y": 1120,
+      "w": 390,
+      "h": 844,
+      "title": "Verifica di un set",
+      "page": "telefono",
+      "is_interactive": true
+    },
+    {
+      "file": "Togli.dc.html",
+      "x": 1980,
+      "y": 1120,
+      "w": 390,
+      "h": 844,
+      "title": "Togli un set",
+      "page": "telefono",
+      "is_interactive": true
+    },
+    {
+      "file": "Smista.dc.html",
+      "x": 660,
+      "y": 2240,
+      "w": 390,
+      "h": 844,
+      "title": "Smista",
+      "page": "telefono",
+      "is_interactive": true
+    },
+    {
+      "file": "Filtri.dc.html",
+      "x": 1320,
+      "y": 3360,
+      "w": 390,
+      "h": 844,
+      "title": "Filtri",
+      "page": "telefono",
+      "is_interactive": true
+    },
+    {
+      "file": "Foto.dc.html",
+      "x": 660,
+      "y": 3360,
+      "w": 390,
+      "h": 844,
+      "title": "Foto del pezzo",
+      "page": "telefono",
+      "is_interactive": true
+    },
+    {
+      "file": "Proposte.dc.html",
+      "x": 660,
+      "y": 4480,
+      "w": 390,
+      "h": 844,
+      "title": "Conferma il pezzo",
+      "page": "telefono",
+      "is_interactive": true
+    },
+    {
+      "file": "FotoErrore.dc.html",
+      "x": 1320,
+      "y": 4480,
+      "w": 390,
+      "h": 844,
+      "title": "Foto non disponibile",
+      "page": "telefono",
+      "is_interactive": true
+    },
+    {
+      "file": "Risultato.dc.html",
+      "x": 1320,
+      "y": 2240,
+      "w": 390,
+      "h": 844,
+      "title": "Dove metterlo",
+      "page": "telefono",
+      "is_interactive": true
+    },
+    {
+      "file": "Scorta.dc.html",
+      "x": 1980,
+      "y": 2240,
+      "w": 390,
+      "h": 844,
+      "title": "Pezzo di scorta",
+      "page": "telefono",
+      "is_interactive": true
+    },
+    {
+      "file": "Minifigure.dc.html",
+      "x": 2640,
+      "y": 2240,
+      "w": 390,
+      "h": 844,
+      "title": "Pezzo di minifigure",
+      "page": "telefono",
+      "is_interactive": true
+    },
+    {
+      "file": "Mancanti.dc.html",
+      "x": 660,
+      "y": 1120,
+      "w": 390,
+      "h": 844,
+      "title": "Pezzi mancanti",
+      "page": "telefono",
+      "is_interactive": true
+    },
+    {
+      "file": "Avviso.dc.html",
+      "x": 660,
+      "y": 6720,
+      "w": 390,
+      "h": 844,
+      "title": "Avviso nuovi pezzi",
+      "page": "telefono",
+      "is_interactive": true
+    },
+    {
+      "file": "Conflitto.dc.html",
+      "x": 3300,
+      "y": 2240,
+      "w": 390,
+      "h": 844,
+      "title": "Posto già occupato",
+      "page": "telefono",
+      "is_interactive": true
+    },
+    {
+      "file": "Vassoio.dc.html",
+      "x": 660,
+      "y": 5600,
+      "w": 390,
+      "h": 844,
+      "title": "Vassoio",
+      "page": "telefono",
+      "is_interactive": true
+    },
+    {
+      "file": "Correggi.dc.html",
+      "x": 1320,
+      "y": 5600,
+      "w": 390,
+      "h": 844,
+      "title": "Correggi il vassoio",
+      "page": "telefono",
+      "is_interactive": true
+    },
+    {
+      "file": "PcSet.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 720,
+      "title": "PC: i miei set",
+      "expand": "fill",
+      "page": "grandi",
+      "is_interactive": true
+    },
+    {
+      "file": "PcScegli.dc.html",
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 720,
+      "title": "PC: quale set verificare",
+      "expand": "fill",
+      "page": "grandi",
+      "is_interactive": true
+    },
+    {
+      "file": "PcVerifica.dc.html",
+      "x": 2720,
+      "y": 0,
+      "w": 1280,
+      "h": 930,
+      "title": "PC: verifica di un set",
+      "expand": "fill",
+      "page": "grandi",
+      "is_interactive": true
+    },
+    {
+      "file": "PcCerca.dc.html",
+      "x": 0,
+      "y": 1050,
+      "w": 1280,
+      "h": 930,
+      "title": "PC: cerca i pezzi",
+      "expand": "fill",
+      "page": "grandi",
+      "is_interactive": true
+    },
+    {
+      "file": "PcVassoio.dc.html",
+      "x": 1360,
+      "y": 1050,
+      "w": 1280,
+      "h": 720,
+      "title": "PC: vassoio",
+      "expand": "fill",
+      "page": "grandi",
+      "is_interactive": true
+    },
+    {
+      "file": "PcMancanti.dc.html",
+      "x": 2720,
+      "y": 1050,
+      "w": 1280,
+      "h": 760,
+      "title": "PC: pezzi mancanti",
+      "expand": "fill",
+      "page": "grandi",
+      "is_interactive": true
+    },
+    {
+      "file": "TabletSmista.dc.html",
+      "x": 0,
+      "y": 2100,
+      "w": 1180,
+      "h": 820,
+      "title": "Tablet: smista",
+      "expand": "fill",
+      "page": "grandi",
+      "is_interactive": true
+    },
+    {
+      "file": "PcStato.dc.html",
+      "x": 1360,
+      "y": 2100,
+      "w": 1280,
+      "h": 720,
+      "title": "PC: stato del server",
+      "expand": "fill",
+      "page": "grandi",
+      "is_interactive": true
+    },
+    {
+      "file": "Architettura.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1280,
+      "h": 740,
+      "title": "Architettura",
+      "page": "backend"
+    },
+    {
+      "file": "Database.dc.html",
+      "x": 1360,
+      "y": 0,
+      "w": 1280,
+      "h": 960,
+      "title": "Database",
+      "page": "backend"
+    },
+    {
+      "file": "Api.dc.html",
+      "x": 0,
+      "y": 1080,
+      "w": 1280,
+      "h": 1150,
+      "title": "API",
+      "page": "backend"
+    },
+    {
+      "file": "Esempi.dc.html",
+      "x": 1360,
+      "y": 1080,
+      "w": 1280,
+      "h": 820,
+      "title": "Esempi di chiamate",
+      "page": "backend"
+    },
+    {
+      "file": "Server.dc.html",
+      "x": 0,
+      "y": 2350,
+      "w": 1280,
+      "h": 680,
+      "title": "Regola e Docker",
+      "page": "backend"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "n3",
+      "x": 1980,
+      "y": 5600,
+      "w": 300,
+      "text": "Mamma cerca dal PC. Quando mette un pezzo nel vassoio, sul telefono arriva l’avviso con un suono e il pezzo si aggiunge in fondo alla lista.",
+      "page": "telefono"
+    },
+    {
+      "id": "t1",
+      "x": 0,
+      "y": -280,
+      "w": 240,
+      "maxW": 1700,
+      "text": "Percorso su telefono",
+      "kind": "title1",
+      "page": "telefono"
+    },
+    {
+      "id": "n1",
+      "x": 1980,
+      "y": 0,
+      "w": 300,
+      "text": "Nomi, numeri dei set e quantità sono di esempio. Nell’app arriveranno da Rebrickable.",
+      "page": "telefono"
+    },
+    {
+      "id": "n2",
+      "x": 1980,
+      "y": 3360,
+      "w": 300,
+      "text": "Prova il + e il − in Dove metterlo: con più pezzi l’app li divide tra i contenitori.",
+      "page": "telefono"
+    },
+    {
+      "id": "f1",
+      "kind": "line",
+      "x": 660,
+      "y": 810,
+      "x2": 540,
+      "y2": 810,
+      "css": {
+        "stroke": "#c25a00",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f2",
+      "kind": "line",
+      "x": 540,
+      "y": 810,
+      "x2": 540,
+      "y2": 6410,
+      "css": {
+        "stroke": "#c25a00",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f3",
+      "kind": "arrow",
+      "x": 540,
+      "y": 6410,
+      "x2": 654,
+      "y2": 6410,
+      "css": {
+        "stroke": "#c25a00",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f4",
+      "kind": "arrow",
+      "x": 540,
+      "y": 810,
+      "x2": 654,
+      "y2": 810,
+      "css": {
+        "stroke": "#c25a00",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f5",
+      "kind": "arrow",
+      "x": 540,
+      "y": 1930,
+      "x2": 654,
+      "y2": 1930,
+      "css": {
+        "stroke": "#c25a00",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f6",
+      "kind": "arrow",
+      "x": 540,
+      "y": 3050,
+      "x2": 654,
+      "y2": 3050,
+      "css": {
+        "stroke": "#c25a00",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f7",
+      "x": 325,
+      "y": 2540,
+      "w": 240,
+      "maxW": 200,
+      "text": "Menu in basso",
+      "kind": "title1",
+      "size": 28,
+      "color": "orange",
+      "page": "telefono"
+    },
+    {
+      "id": "f8",
+      "kind": "arrow",
+      "x": 390,
+      "y": 253,
+      "x2": 654,
+      "y2": 253,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f9",
+      "x": 412,
+      "y": 207.2,
+      "w": 240,
+      "maxW": 240,
+      "text": "Entra",
+      "kind": "title1",
+      "size": 28,
+      "color": "blue",
+      "page": "telefono"
+    },
+    {
+      "id": "f10",
+      "kind": "arrow",
+      "x": 1050,
+      "y": 253,
+      "x2": 1314,
+      "y2": 253,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f11",
+      "x": 1072,
+      "y": 207.2,
+      "w": 240,
+      "maxW": 240,
+      "text": "Aggiungi un set",
+      "kind": "title1",
+      "size": 28,
+      "color": "blue",
+      "page": "telefono"
+    },
+    {
+      "id": "f12",
+      "kind": "arrow",
+      "x": 1320,
+      "y": 464,
+      "x2": 1056,
+      "y2": 464,
+      "css": {
+        "stroke": "#6b7a88",
+        "stroke-width": "6px",
+        "stroke-dasharray": "14 12"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f13",
+      "x": 1072,
+      "y": 418.20000000000005,
+      "w": 240,
+      "maxW": 240,
+      "text": "Aggiunto",
+      "kind": "title1",
+      "size": 28,
+      "color": "gray",
+      "page": "telefono"
+    },
+    {
+      "id": "f14",
+      "kind": "line",
+      "x": 1050,
+      "y": 675,
+      "x2": 1185,
+      "y2": 675,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f15",
+      "kind": "line",
+      "x": 1185,
+      "y": 675,
+      "x2": 1185,
+      "y2": 1373,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f16",
+      "kind": "arrow",
+      "x": 1185,
+      "y": 1373,
+      "x2": 1314,
+      "y2": 1373,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f17",
+      "x": 1201,
+      "y": 884,
+      "w": 240,
+      "maxW": 250,
+      "text": "Tocca un set",
+      "kind": "title1",
+      "size": 28,
+      "color": "blue",
+      "page": "telefono"
+    },
+    {
+      "id": "f18",
+      "kind": "arrow",
+      "x": 1320,
+      "y": 1626,
+      "x2": 1056,
+      "y2": 1626,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f19",
+      "x": 1072,
+      "y": 1580.4,
+      "w": 240,
+      "maxW": 240,
+      "text": "Vedi mancanti",
+      "kind": "title1",
+      "size": 28,
+      "color": "blue",
+      "page": "telefono"
+    },
+    {
+      "id": "f20",
+      "kind": "arrow",
+      "x": 1710,
+      "y": 1373,
+      "x2": 1974,
+      "y2": 1373,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f21",
+      "x": 1732,
+      "y": 1327.2,
+      "w": 240,
+      "maxW": 240,
+      "text": "Togli",
+      "kind": "title1",
+      "size": 28,
+      "color": "blue",
+      "page": "telefono"
+    },
+    {
+      "id": "f22",
+      "kind": "arrow",
+      "x": 1050,
+      "y": 2493,
+      "x2": 1314,
+      "y2": 2493,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f23",
+      "x": 1072,
+      "y": 2447.2,
+      "w": 240,
+      "maxW": 240,
+      "text": "Tocca il pezzo",
+      "kind": "title1",
+      "size": 28,
+      "color": "blue",
+      "page": "telefono"
+    },
+    {
+      "id": "f24",
+      "kind": "arrow",
+      "x": 1320,
+      "y": 2704,
+      "x2": 1056,
+      "y2": 2704,
+      "css": {
+        "stroke": "#6b7a88",
+        "stroke-width": "6px",
+        "stroke-dasharray": "14 12"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f25",
+      "x": 1072,
+      "y": 2658.2,
+      "w": 240,
+      "maxW": 240,
+      "text": "Messo via",
+      "kind": "title1",
+      "size": 28,
+      "color": "gray",
+      "page": "telefono"
+    },
+    {
+      "id": "f26",
+      "kind": "line",
+      "x": 1050,
+      "y": 2915,
+      "x2": 1185,
+      "y2": 2915,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f27",
+      "kind": "line",
+      "x": 1185,
+      "y": 2915,
+      "x2": 1185,
+      "y2": 3613,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f28",
+      "kind": "arrow",
+      "x": 1185,
+      "y": 3613,
+      "x2": 1314,
+      "y2": 3613,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f29",
+      "x": 1201,
+      "y": 3194,
+      "w": 240,
+      "maxW": 250,
+      "text": "Cerca",
+      "kind": "title1",
+      "size": 28,
+      "color": "blue",
+      "page": "telefono"
+    },
+    {
+      "id": "f30",
+      "kind": "arrow",
+      "x": 855,
+      "y": 3084,
+      "x2": 855,
+      "y2": 3314,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f31",
+      "x": 875,
+      "y": 3164,
+      "w": 240,
+      "maxW": 250,
+      "text": "Foto",
+      "kind": "title1",
+      "size": 28,
+      "color": "blue",
+      "page": "telefono"
+    },
+    {
+      "id": "f32",
+      "kind": "arrow",
+      "x": 1515,
+      "y": 3314,
+      "x2": 1515,
+      "y2": 3090,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f33",
+      "x": 1535,
+      "y": 3164,
+      "w": 240,
+      "maxW": 250,
+      "text": "Mostra",
+      "kind": "title1",
+      "size": 28,
+      "color": "blue",
+      "page": "telefono"
+    },
+    {
+      "id": "f34",
+      "kind": "arrow",
+      "x": 855,
+      "y": 4204,
+      "x2": 855,
+      "y2": 4434,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f35",
+      "x": 875,
+      "y": 4284,
+      "w": 240,
+      "maxW": 250,
+      "text": "Scatta",
+      "kind": "title1",
+      "size": 28,
+      "color": "blue",
+      "page": "telefono"
+    },
+    {
+      "id": "f36",
+      "kind": "line",
+      "x": 1050,
+      "y": 4035,
+      "x2": 1185,
+      "y2": 4035,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f37",
+      "kind": "line",
+      "x": 1185,
+      "y": 4035,
+      "x2": 1185,
+      "y2": 4733,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f38",
+      "kind": "arrow",
+      "x": 1185,
+      "y": 4733,
+      "x2": 1314,
+      "y2": 4733,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f39",
+      "x": 1201,
+      "y": 4224,
+      "w": 240,
+      "maxW": 215,
+      "text": "Se non risponde",
+      "kind": "title1",
+      "size": 28,
+      "color": "blue",
+      "page": "telefono"
+    },
+    {
+      "id": "f40",
+      "kind": "arrow",
+      "x": 1515,
+      "y": 4434,
+      "x2": 1515,
+      "y2": 4210,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f41",
+      "x": 1535,
+      "y": 4284,
+      "w": 240,
+      "maxW": 250,
+      "text": "Cerca con i filtri",
+      "kind": "title1",
+      "size": 28,
+      "color": "blue",
+      "page": "telefono"
+    },
+    {
+      "id": "f42",
+      "kind": "line",
+      "x": 855,
+      "y": 5324,
+      "x2": 855,
+      "y2": 5434,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f43",
+      "kind": "line",
+      "x": 855,
+      "y": 5434,
+      "x2": 1845,
+      "y2": 5434,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f44",
+      "kind": "line",
+      "x": 1845,
+      "y": 5434,
+      "x2": 1845,
+      "y2": 2746,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f45",
+      "kind": "arrow",
+      "x": 1845,
+      "y": 2746,
+      "x2": 1716,
+      "y2": 2746,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f46",
+      "x": 890,
+      "y": 5386,
+      "w": 240,
+      "maxW": 250,
+      "text": "Scegli il pezzo",
+      "kind": "title1",
+      "size": 28,
+      "color": "blue",
+      "page": "telefono"
+    },
+    {
+      "id": "f47",
+      "kind": "line",
+      "x": 1515,
+      "y": 2194,
+      "x2": 1515,
+      "y2": 2110,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f48",
+      "kind": "line",
+      "x": 1515,
+      "y": 2110,
+      "x2": 3495,
+      "y2": 2110,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f49",
+      "kind": "arrow",
+      "x": 3495,
+      "y": 2110,
+      "x2": 3495,
+      "y2": 2194,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f50",
+      "kind": "arrow",
+      "x": 2175,
+      "y": 2110,
+      "x2": 2175,
+      "y2": 2194,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f51",
+      "kind": "arrow",
+      "x": 2835,
+      "y": 2110,
+      "x2": 2835,
+      "y2": 2194,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f52",
+      "x": 1550,
+      "y": 2062,
+      "w": 240,
+      "maxW": 300,
+      "text": "Casi particolari",
+      "kind": "title1",
+      "size": 28,
+      "color": "blue",
+      "page": "telefono"
+    },
+    {
+      "id": "f53",
+      "kind": "arrow",
+      "x": 1050,
+      "y": 5853,
+      "x2": 1314,
+      "y2": 5853,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f54",
+      "x": 1072,
+      "y": 5807.2,
+      "w": 240,
+      "maxW": 240,
+      "text": "Correggi",
+      "kind": "title1",
+      "size": 28,
+      "color": "blue",
+      "page": "telefono"
+    },
+    {
+      "id": "f55",
+      "kind": "arrow",
+      "x": 1320,
+      "y": 6064,
+      "x2": 1056,
+      "y2": 6064,
+      "css": {
+        "stroke": "#6b7a88",
+        "stroke-width": "6px",
+        "stroke-dasharray": "14 12"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "f56",
+      "x": 1072,
+      "y": 6018.2,
+      "w": 240,
+      "maxW": 240,
+      "text": "Salva",
+      "kind": "title1",
+      "size": 28,
+      "color": "gray",
+      "page": "telefono"
+    },
+    {
+      "id": "n4",
+      "x": 0,
+      "y": 1120,
+      "w": 340,
+      "text": "Blu: vai avanti. Grigio tratteggiato: torni indietro. Arancione: il menu in basso, che porta a Set, Smista, Vassoio e Mancanti.\n\nNon disegnati: la freccia Indietro in alto. “Non è lui” e “Nessuno di questi” aprono Filtri.",
+      "page": "telefono"
+    },
+    {
+      "id": "n5",
+      "x": 2720,
+      "y": 2100,
+      "w": 340,
+      "text": "Sul PC si passa da una schermata all’altra con il menu a sinistra. Smista c’è solo su telefono e tablet.",
+      "page": "grandi"
+    },
+    {
+      "id": "g1",
+      "kind": "arrow",
+      "x": 855,
+      "y": 6674,
+      "x2": 855,
+      "y2": 6450,
+      "css": {
+        "stroke": "#0a4f8f",
+        "stroke-width": "6px"
+      },
+      "page": "telefono"
+    },
+    {
+      "id": "g2",
+      "x": 875,
+      "y": 6520,
+      "w": 240,
+      "maxW": 250,
+      "text": "Tocca l’avviso",
+      "kind": "title1",
+      "size": 28,
+      "color": "blue",
+      "page": "telefono"
+    },
+    {
+      "id": "n6",
+      "x": 1320,
+      "y": 6720,
+      "w": 300,
+      "text": "L’avviso compare sopra qualsiasi schermata, con l’app aperta. In Play, toccalo per sentire il suono.",
+      "page": "telefono"
+    }
+  ],
+  "launch": {
+    "view": "canvas",
+    "page": "grandi"
+  },
+  "pages": [
+    {
+      "id": "telefono",
+      "name": "Telefono"
+    },
+    {
+      "id": "grandi",
+      "name": "PC e tablet"
+    },
+    {
+      "id": "backend",
+      "name": "Backend"
+    }
+  ]
+}

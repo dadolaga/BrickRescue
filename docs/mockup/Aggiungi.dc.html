@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Aggiungi un set</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#0a4f8f}a:hover{color:#073a6a}
+
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; overflow: hidden; box-sizing: border-box; background: #e9edf1; color: #14202b; font-family: Barlow, sans-serif; display: flex; flex-direction: column">
+<div style="padding: 24px 20px 12px; display: flex; align-items: center; gap: 6px"><a href="Main.dc.html" aria-label="Indietro" style="width: 44px; height: 44px; margin-left: -12px; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14202b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M15 5l-7 7 7 7"/></svg></a><h1 style="margin: 0; flex: 1 1 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 28px; line-height: 32px">Aggiungi un set</h1></div><div style="padding: 4px 20px 20px; display: flex; flex-direction: column; gap: 18px; flex-grow: 1">
+<div style="display: flex; flex-direction: column; gap: 8px"><label for="num" style="font-weight: 600; font-size: 16px">Numero del set</label><input id="num" type="text" inputmode="numeric" value="1006" style="height: 56px; box-sizing: border-box; width: 100%; border: 2px solid #0a4f8f; border-radius: 12px; padding: 0 16px; font-family: inherit; font-size: 22px; font-weight: 600; background: #ffffff; color: #14202b"><span style="font-size: 14px; color: #4a5a68">Lo trovi sulla scatola o sulle istruzioni.</span></div>
+<div style="background: #ffffff; border-radius: 12px; padding: 16px; display: flex; gap: 14px; align-items: center"><div data-picture-slot style="width: 88px; height: 88px; flex: none; border-radius: 8px; background: #d5dce3; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 13px; color: #4a5a68">Foto del set</div><div><div style="font-weight: 700; font-size: 20px">Treno merci</div><div style="font-size: 15px; line-height: 21px; color: #4a5a68">745 pezzi e 12 di scorta<br>3 minifigure, non contate</div></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span id="st" style="font-weight: 600; font-size: 16px">Com'è adesso?</span><div role="group" aria-labelledby="st" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<button type="button" onClick="{{ setA }}" style="min-height: 56px; border-radius: 12px; border: {{ bA }}; background: #ffffff; color: #14202b; font-family: inherit; font-size: 16px; font-weight: 600">Da smistare</button><button type="button" onClick="{{ setB }}" style="min-height: 56px; border-radius: 12px; border: {{ bB }}; background: #ffffff; color: #14202b; font-family: inherit; font-size: 16px; font-weight: 600">Montato</button></div></div>
+<sc-if value="{{ da }}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 14px; align-items: center"><span style="width: 64px; height: 64px; flex: none; border-radius: 8px; background: #ffc629; color: #14202b; display: flex; align-items: center; justify-content: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 40px">5</span><span style="font-size: 16px; line-height: 22px">Prepara un contenitore e scrivici sopra il numero <b>5</b>.</span></div></sc-if>
+<sc-if value="{{ mont }}" hint-placeholder-val="{{ false }}"><div style="font-size: 16px; line-height: 22px">Sarà segnato come completo. Non riceverà pezzi e non avrà un contenitore.</div></sc-if>
+<div style="flex-grow: 1"></div><div style="display: flex"><a href="Main.dc.html" style="flex: 1 1 0; min-height: 52px; box-sizing: border-box; border-radius: 12px; background: #14202b; color: #ffffff; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600; font-size: 17px; text-decoration: none">Aggiungi ai miei set</a></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { m: false };
+
+renderVals() { const m=this.state.m; const on='3px solid #14202b', off='1.5px solid #b4bfc9'; return { da: !m, mont: m, bA: m?off:on, bB: m?on:off, setA: () => this.setState({m:false}), setB: () => this.setState({m:true}) }; }
+}
+</script>
+</body>
+</html>
