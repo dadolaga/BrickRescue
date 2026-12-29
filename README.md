@@ -30,7 +30,7 @@ The user interface is in Italian.
 
 ## Status
 
-The app runs and sets can be added and viewed. Counting pieces comes next.
+The app runs: sets can be added and their pieces counted. Working together from several devices comes next.
 
 ## Documentation
 

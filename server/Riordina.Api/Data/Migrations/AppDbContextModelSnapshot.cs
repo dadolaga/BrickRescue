@@ -120,6 +120,93 @@ namespace Riordina.Api.Data.Migrations
                     b.ToTable("color_alias");
                 });
 
+            modelBuilder.Entity("Riordina.Api.Data.Movement", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("ColorId")
+                        .HasColumnType("integer")
+                        .HasColumnName("color_id");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("OperationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("operation_id");
+
+                    b.Property<int?>("OwnedSetId")
+                        .HasColumnType("integer")
+                        .HasColumnName("owned_set_id");
+
+                    b.Property<string>("PartNum")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("part_num");
+
+                    b.Property<string>("Place")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("place");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer")
+                        .HasColumnName("quantity");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ColorId");
+
+                    b.HasIndex("OperationId");
+
+                    b.HasIndex("PartNum");
+
+                    b.HasIndex("OwnedSetId", "PartNum", "ColorId", "Kind");
+
+                    b.ToTable("movement", t =>
+                        {
+                            t.HasCheckConstraint("ck_movement_kind", "kind IN ('normal', 'spare', 'minifig')");
+
+                            t.HasCheckConstraint("ck_movement_place", "place IN ('tray', 'bin', 'extra') AND (place = 'bin') = (owned_set_id IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_movement_quantity", "quantity <> 0");
+                        });
+                });
+
+            modelBuilder.Entity("Riordina.Api.Data.Operation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("type");
+
+                    b.Property<Guid?>("UndoesOperationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("undoes_operation_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UndoesOperationId")
+                        .IsUnique();
+
+                    b.ToTable("operation");
+                });
+
             modelBuilder.Entity("Riordina.Api.Data.OwnedSet", b =>
                 {
                     b.Property<int>("Id")
@@ -268,6 +355,42 @@ namespace Riordina.Api.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Riordina.Api.Data.Movement", b =>
+                {
+                    b.HasOne("Riordina.Api.Data.Color", null)
+                        .WithMany()
+                        .HasForeignKey("ColorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Riordina.Api.Data.Operation", null)
+                        .WithMany("Movements")
+                        .HasForeignKey("OperationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Riordina.Api.Data.OwnedSet", "OwnedSet")
+                        .WithMany()
+                        .HasForeignKey("OwnedSetId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Riordina.Api.Data.Part", null)
+                        .WithMany()
+                        .HasForeignKey("PartNum")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("OwnedSet");
+                });
+
+            modelBuilder.Entity("Riordina.Api.Data.Operation", b =>
+                {
+                    b.HasOne("Riordina.Api.Data.Operation", null)
+                        .WithOne()
+                        .HasForeignKey("Riordina.Api.Data.Operation", "UndoesOperationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
             modelBuilder.Entity("Riordina.Api.Data.OwnedSet", b =>
                 {
                     b.HasOne("Riordina.Api.Data.CatalogSet", "Set")
@@ -313,6 +436,11 @@ namespace Riordina.Api.Data.Migrations
                     b.Navigation("Part");
 
                     b.Navigation("Set");
+                });
+
+            modelBuilder.Entity("Riordina.Api.Data.Operation", b =>
+                {
+                    b.Navigation("Movements");
                 });
 #pragma warning restore 612, 618
         }

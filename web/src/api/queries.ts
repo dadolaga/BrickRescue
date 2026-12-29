@@ -1,7 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { api, ApiError } from './client';
-import type { SetDetails, SetPreviewResponse, SetStatus, SetSummary, Status } from './types';
+import type { SetDetails, SetExtras, SetPreviewResponse, SetStatus, SetSummary, Status } from './types';
 
 export const useSets = () => useQuery({ queryKey: ['sets'], queryFn: () => api<SetSummary[]>('GET', '/sets') });
 
@@ -18,14 +18,14 @@ export function useSet(id: number) {
   });
 }
 
-export const usePreview = (number: string) =>
-  useQuery({
-    queryKey: ['preview', number],
-    queryFn: () => api<SetPreviewResponse>('GET', `/catalog/sets/${encodeURIComponent(number)}`),
-    enabled: number !== '',
-    // The next free container can change at any time.
-    staleTime: 0,
-  });
+export const previewQuery = (number: string) => ({
+  queryKey: ['preview', number],
+  queryFn: () => api<SetPreviewResponse>('GET', `/catalog/sets/${encodeURIComponent(number)}`),
+  // The next free container can change at any time.
+  staleTime: 0,
+});
+
+export const usePreview = (number: string) => useQuery({ ...previewQuery(number), enabled: number !== '' });
 
 /** State of the server. While the catalog is being imported it is asked every second. */
 export function useStatus() {
@@ -77,26 +77,37 @@ export function useRemoveSet() {
   });
 }
 
-/** Changes the status at once, then puts it back if the server refuses. */
-export function useChangeStatus(id: number) {
+/** Lowest container number that no set is using. The server decides, this is only what people see before saving. */
+export function useFreeBin() {
+  const used = new Set(useSets().data?.map((s) => s.binNumber));
+  let free = 1;
+  while (used.has(free)) free++;
+  return free;
+}
+
+/** Puts what the server says about a set in the list and in its page. */
+export function updateSet(client: QueryClient, set: Partial<SetSummary> & { id: number }) {
+  client.setQueryData<SetSummary[]>(['sets'], (sets) => sets?.map((s) => (s.id === set.id ? { ...s, ...set } : s)));
+  client.setQueryData<SetDetails>(['set', set.id], (d) => d && { ...d, set: { ...d.set, ...set } });
+}
+
+/** Changes status and checkboxes at once, then puts them back if the server refuses. */
+export function useChangeSet(id: number) {
   const client = useQueryClient();
-  const update = (change: Partial<SetSummary>) => {
-    client.setQueryData<SetSummary[]>(['sets'], (sets) => sets?.map((s) => (s.id === id ? { ...s, ...change } : s)));
-    client.setQueryData<SetDetails>(['set', id], (d) => d && { ...d, set: { ...d.set, ...change } });
-  };
+  const freeBin = useFreeBin();
   return useMutation({
-    mutationFn: (status: SetStatus) => api<SetSummary>('PATCH', `/sets/${id}`, { status }),
-    onMutate: async (status) => {
+    mutationFn: (change: Partial<SetExtras> & { status?: SetStatus }) => api<SetSummary>('PATCH', `/sets/${id}`, change),
+    // One at a time: quick taps on the checkboxes must arrive in order.
+    scope: { id: `set-${id}` },
+    onMutate: async (change) => {
       await Promise.all([client.cancelQueries({ queryKey: ['sets'] }), client.cancelQueries({ queryKey: ['set', id] })]);
-      const before = client.getQueryData<SetDetails>(['set', id])?.set;
-      const used = new Set(client.getQueryData<SetSummary[]>(['sets'])?.map((s) => s.binNumber));
-      let free = 1;
-      while (used.has(free)) free++;
-      update({ status, binNumber: status === 'to_sort' ? free : null });
+      const before = client.getQueryData<SetSummary[]>(['sets'])?.find((s) => s.id === id);
+      const bin = before && change.status && change.status !== before.status ? { binNumber: change.status === 'built' ? null : freeBin } : {};
+      updateSet(client, { id, ...change, ...bin });
       return before;
     },
-    onError: (_, __, before) => before && update({ status: before.status, binNumber: before.binNumber }),
-    onSuccess: (set) => update({ status: set.status, binNumber: set.binNumber }),
+    onError: (_, __, before) => before && updateSet(client, before),
+    onSuccess: (set) => updateSet(client, set),
     onSettled: () => client.invalidateQueries({ queryKey: ['sets'] }),
   });
 }

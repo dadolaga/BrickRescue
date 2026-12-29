@@ -1,20 +1,21 @@
 import { useEffect } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 
-/** `pcOnly` sections do not appear on phone and tablet. */
-const sections = [
-  { to: '/set', label: 'I miei set', short: 'Set', pcOnly: false },
-  { to: '/stato', label: 'Stato del server', short: 'Stato', pcOnly: true },
+/** On the phone a set is checked starting from "I miei set". `pcOnly` sections do not appear on the tablet either. */
+const sections: { to: string; label: string; phone?: string; pcOnly?: boolean }[] = [
+  { to: '/set', label: 'I miei set', phone: 'Set' },
+  { to: '/verifica', label: 'Verifica un set' },
+  { to: '/stato', label: 'Stato del server', pcOnly: true },
 ];
 
 export function Layout() {
   const { pathname } = useLocation();
   // The braces matter: recent browsers return a promise from scrollTo, and React would take it for a cleanup function.
-  const page = pathname.replace(/\/(aggiungi|togli)$/, ''); // Opening a window must not move the page below.
+  const page = pathname.startsWith('/set') ? '/set' : pathname.replace(/\/(modifica|togli)$/, ''); // Opening a window must not move the page below.
   useEffect(() => { window.scrollTo(0, 0); }, [page]);
 
   // With a single section the bar at the bottom of the phone would be of no use.
-  const onPhone = sections.filter((s) => !s.pcOnly);
+  const onPhone = sections.filter((s) => s.phone);
   return (
     <div className="layout">
       <nav className="side" aria-label="Sezioni">
@@ -27,7 +28,7 @@ export function Layout() {
       <main><Outlet /></main>
       {onPhone.length > 1 && (
         <nav className="bottom" aria-label="Sezioni">
-          {onPhone.map((s) => <NavLink key={s.to} to={s.to}>{s.short}</NavLink>)}
+          {onPhone.map((s) => <NavLink key={s.to} to={s.to}>{s.phone}</NavLink>)}
         </nav>
       )}
     </div>

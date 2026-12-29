@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ApiError } from '../../api/client';
 import { useAddSet, usePreview } from '../../api/queries';
 import type { SetPreview, SetStatus } from '../../api/types';
 import { CatalogImport } from '../../components/CatalogImport';
-import { Dialog } from '../../components/Dialog';
+import { CloseButton, Dialog, DialogButtons } from '../../components/Dialog';
 import { Bin, Loading, Picture, Problem, StatusChoice } from '../../components/ui';
 import { count, number, pieces, setNumber } from '../../i18n/format';
+import { useDelayed } from './useDelayed';
 
 export function AddSetDialog() {
   const navigate = useNavigate();
@@ -24,7 +25,7 @@ export function AddSetDialog() {
   const set = sets.find((s) => s.setNum === chosen) ?? sets[0];
 
   return (
-    <Dialog title="Aggiungi un set" parent="/set">
+    <Dialog title="Aggiungi un set">
       <form className="form" onSubmit={(e) => {
         e.preventDefault();
         if (set && !add.isPending) add.mutate({ setNum: set.setNum, status }, { onSuccess: () => navigate('/set', { replace: true }) });
@@ -54,12 +55,15 @@ export function AddSetDialog() {
               <StatusChoice value={status} onChange={setStatus} />
             </div>
             {status === 'to_sort'
-              ? <div className="bin-hint"><Bin number={preview.data.nextBinNumber} size="large" /><p>Prepara un contenitore e scrivici sopra il numero <b>{preview.data.nextBinNumber}</b>.</p></div>
-              : <div className="bin-hint"><Bin number={null} size="large" /><p>Sarà segnato come completo. Non riceverà pezzi e non avrà un contenitore.</p></div>}
+              ? <div className="bin-hint"><Bin number={preview.data.nextBinNumber} size="large" /><p>Prepara un contenitore e scrivici sopra questo numero.</p></div>
+              : <div className="bin-hint"><Bin number={null} size="large" /><p>È completo: non riceve pezzi e non ha un contenitore.</p></div>}
             {add.isError && <Problem error={add.error} />}
-            <button type="submit" className="button primary" disabled={add.isPending}>{add.isPending ? 'Aggiungo…' : 'Aggiungi ai miei set'}</button>
           </>
         )}
+        <DialogButtons>
+          <CloseButton>Chiudi</CloseButton>
+          <button type="submit" className="button primary" disabled={!set || add.isPending}>{add.isPending ? 'Aggiungo…' : 'Aggiungi'}</button>
+        </DialogButtons>
       </form>
     </Dialog>
   );
@@ -92,13 +96,4 @@ function PreviewCard({ set, selected, onSelect }: { set: SetPreview; selected?: 
   return selected === undefined
     ? <div className="preview">{content}</div>
     : <button type="button" className="preview" aria-pressed={selected} onClick={onSelect}>{content}</button>;
-}
-
-function useDelayed(value: string, milliseconds: number) {
-  const [delayed, setDelayed] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setDelayed(value), milliseconds);
-    return () => clearTimeout(timer);
-  }, [value, milliseconds]);
-  return delayed;
 }

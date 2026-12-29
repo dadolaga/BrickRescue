@@ -65,7 +65,7 @@ Each fact lives in one file. Link to it instead of repeating it. Keep `README.md
 ## User interface
 
 - The interface must look good and be understood at a glance: clean layout, generous spacing, consistent colors and sizes, one main action per screen, the important number or image largest.
-- The interface must need no learning. On PC everything is done with the mouse and visible buttons. Do not add keyboard shortcuts that people have to remember.
+- The interface must need no learning. On PC everything can be done with the mouse and visible buttons. The keys for counting pieces are an extra, listed in `docs/user-experience.md` and shown on screen. Do not add others without asking.
 - Update numbers immediately, before the server answers, and correct them if it refuses.
 - Filter in the browser. No confirmation dialogs, except when removing a set.
 - Items do not move while someone is counting.

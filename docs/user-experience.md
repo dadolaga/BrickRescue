@@ -8,7 +8,7 @@ If the mockups and these documents disagree, the documents win.
 
 The app must be fast and need no thinking. This is a requirement, not a finishing touch.
 
-- **Nothing to learn.** Every action has a visible button. No keyboard shortcuts to remember.
+- **Nothing to learn.** Every action has a visible button. The [keys for counting](#keys-on-pc) are an extra, and the screen shows them.
 - **Immediate response.** The number changes on tap, without waiting for the server. If the server refuses, the number goes back and a message appears.
 - **Instant search.** The full list is loaded once and filtered in the browser.
 - **No confirmation dialogs,** except when removing a set. Mistakes are fixed with undo.
@@ -33,7 +33,9 @@ Navigation is a bottom bar on the phone and a side menu on tablet and PC. "Vasso
 
 ## Windows
 
-"Aggiungi un set" and "Togli il set" open in a window above the page, which stays visible behind it. On the phone the window fills the screen. It closes with the X, with a tap outside, or with the back button of the device.
+"Aggiungi un set", "Modifica" and "Togli il set" open in a window above the page, which stays visible behind it. On the phone the window fills the screen. It closes with the X, with a tap outside, or with the back button of the device.
+
+"Modifica" holds the status of the set, the checkboxes for instructions, stickers and box, and the link to "Togli il set".
 
 ## Piece card on PC
 
@@ -50,11 +52,33 @@ The same card is used in "Cerca i pezzi" and "Verifica un set".
 
 - Each card shows the image, name, color and code, how many are missing in large type, and how many have been marked.
 - When none are missing, the card turns green with a check mark and stays in place.
-- While searching, the first result is highlighted and `Enter` adds one. This is optional and nobody needs to know it.
+
+### Keys on PC
+
+The keys act on the selected piece, with a blue border. A click on a card selects it too.
+
+| Key | Action |
+|---|---|
+| `+`, `−` | Adds or removes 1 |
+| `Enter` | Marks all the missing ones and goes to the next piece that is not complete |
+| `Tab`, `Shift+Tab` | Next or previous piece |
+| `Ctrl+Z` | Undoes the last action and goes back to that piece. While writing in the search bar it corrects the text |
+| A letter or a number | Starts a new search |
+
+From the search bar, `Enter` or `Tab` goes to the first piece to be found, without counting it.
 
 ## Choosing the set to check
 
 On PC, "Verifica un set" opens with a field for the number or name. If the set is already there, `Enter` opens it. If not, `Enter` adds it as a set to be sorted and opens the check straight away.
+
+## Checking a set
+
+- Pieces are grouped by color. In each group the pieces needed in the largest number come first.
+- The search bar stays on screen while scrolling. When the search or a filter changes, the list goes back to the first result.
+- After the colors come the spares, which can be counted, and the minifigure pieces, which are only listed.
+- On phone and tablet each piece is a row. The buttons at the bottom undo the last action and show only the missing pieces.
+- On PC a column on the right, also fixed while scrolling, shows container, percentage, checkboxes, last actions and undo.
+- A built set shows its pieces without counting.
 
 ## Where to put a piece
 

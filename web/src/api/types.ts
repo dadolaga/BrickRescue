@@ -11,6 +11,21 @@ export interface SetSummary {
   binNumber: number | null;
   /** Normal pieces, the ones that count. */
   expected: number;
+  /** Normal pieces in the container. */
+  found: number;
+  /** All the pieces in the container, spares included. */
+  binPieces: number;
+  hasInstructions: boolean;
+  hasStickers: boolean;
+  hasBox: boolean;
+}
+
+export type SetExtras = Pick<SetSummary, 'hasInstructions' | 'hasStickers' | 'hasBox'>;
+
+export interface OperationResponse {
+  operationId: string | null;
+  pieces: { setId: number; partNum: string; colorId: number; kind: PieceKind; quantity: number; found: number }[];
+  sets: SetSummary[];
 }
 
 export interface Piece {
@@ -20,6 +35,7 @@ export interface Piece {
   colorId: number;
   kind: PieceKind;
   quantity: number;
+  found: number;
   imageUrl: string | null;
 }
 

@@ -53,15 +53,15 @@ Mockup names below are the titles of the frames in the mockups.
 
 **Goal:** check a set from start to finish, from phone or PC.
 
-- [ ] `operation` and `movement` tables, saved as described in [Data model](data-model.md#how-a-change-is-saved)
-- [ ] Count with + and −, and "Ci sono tutti"
-- [ ] PC: choose the set by number, adding it straight away if it is not there
-- [ ] PC: reusable piece card and search bar
-- [ ] Percentage, missing pieces and a "missing only" filter
-- [ ] Spares in a separate group, countable but outside the percentage
-- [ ] Checkboxes for instructions, stickers and box
-- [ ] Undo
-- [ ] Numbers updated immediately and corrected if the server refuses
+- [x] `operation` and `movement` tables, saved as described in [Data model](data-model.md#how-a-change-is-saved)
+- [x] Count with + and −, and "Ci sono tutti"
+- [x] PC: choose the set by number, adding it straight away if it is not there
+- [x] PC: reusable piece card and search bar
+- [x] Percentage, missing pieces and a "missing only" filter
+- [x] Spares in a separate group, countable but outside the percentage
+- [x] Checkboxes for instructions, stickers and box
+- [x] Undo
+- [x] Numbers updated immediately and corrected if the server refuses
 
 **Mockups:** Verifica di un set, PC: quale set verificare, PC: verifica di un set.
 **Not included:** automatic updates on other devices, tray.

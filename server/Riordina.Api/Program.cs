@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Riordina.Api;
 using Riordina.Api.Catalog;
+using Riordina.Api.Counting;
 using Riordina.Api.Data;
 using Riordina.Api.Sets;
 
@@ -37,6 +38,7 @@ app.UseStaticFiles(new StaticFileOptions
 var api = app.MapGroup("/api");
 api.MapCatalog();
 api.MapSets();
+api.MapCounting();
 api.MapFallback(() => Errors.NotFound("not_found"));
 
 app.MapFallbackToFile("index.html", new StaticFileOptions

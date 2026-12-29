@@ -27,6 +27,10 @@ const messages: Record<string, string> = {
   set_not_found: 'Questo set non c’è.',
   catalog_empty: 'Il catalogo dei set non è ancora stato scaricato.',
   invalid_number: 'Il numero può contenere solo lettere, cifre, punti e trattini.',
+  slot_taken: 'Questo pezzo è già completo: qualcun altro lo ha appena contato. Ho aggiornato i numeri.',
+  already_moved: 'Non si può: questi pezzi sono già stati tolti o contati di nuovo. Ho aggiornato i numeri.',
+  already_undone: 'Questa azione è già stata annullata.',
+  set_built: 'Il set risulta montato, quindi non riceve pezzi.',
   import_running: 'Il catalogo si sta già aggiornando.',
 };
 

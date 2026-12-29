@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import type { SetStatus } from '../api/types';
+import type { Color, SetExtras, SetStatus } from '../api/types';
 import { errorMessage } from '../api/client';
+import { percent } from '../i18n/format';
 import { Icon } from './Icon';
 
 /** Title of a page, with the arrow to go back when it is not a main section. */
@@ -37,7 +38,7 @@ export function Picture({ src, className }: { src: string | null; className: str
 export function StatusChoice({ value, onChange }: { value: SetStatus; onChange: (status: SetStatus) => void }) {
   const option = (status: SetStatus, label: string) => (
     <button type="button" aria-pressed={value === status} onClick={() => value !== status && onChange(status)}>
-      {value === status && <Icon name="check" size={18} />}{label}
+      {label}
     </button>
   );
   return (
@@ -47,6 +48,27 @@ export function StatusChoice({ value, onChange }: { value: SetStatus; onChange: 
     </div>
   );
 }
+
+export function Progress({ found, expected }: { found: number; expected: number }) {
+  return <span className="bar"><span style={{ width: `${percent(found, expected)}%` }} /></span>;
+}
+
+export function Extras({ value, onChange }: { value: SetExtras; onChange: (change: Partial<SetExtras>) => void }) {
+  const box = (name: keyof SetExtras, label: string) => (
+    <label><input type="checkbox" checked={value[name]} onChange={(e) => onChange({ [name]: e.target.checked })} />{label}</label>
+  );
+  return (
+    <div className="extras" role="group" aria-label="Cosa hai di questo set?">
+      {box('hasInstructions', 'Istruzioni')}
+      {box('hasStickers', 'Adesivi')}
+      {box('hasBox', 'Scatola')}
+    </div>
+  );
+}
+
+export const Swatch = ({ color }: { color: Color }) => (
+  <span className={color.isTrans ? 'swatch trans' : 'swatch'} style={{ '--swatch': `#${color.rgb}` } as CSSProperties} />
+);
 
 export function Problem({ error, children }: { error: unknown; children?: ReactNode }) {
   return <div className="notice problem" role="alert"><Icon name="warning" /><div>{children ?? errorMessage(error)}</div></div>;

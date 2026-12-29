@@ -85,3 +85,35 @@ public sealed class OwnedSet
 
     public CatalogSet? Set { get; set; }
 }
+
+public enum OperationType { Count, Undo }
+
+/// <summary>Something a person did. It is never changed or deleted: to undo it, another one is added.</summary>
+public sealed class Operation
+{
+    /// <summary>The <c>requestId</c> sent by the client, so the same request is never saved twice.</summary>
+    public Guid Id { get; set; }
+    public OperationType Type { get; set; }
+    public DateTime CreatedAt { get; set; }
+    public Guid? UndoesOperationId { get; set; }
+
+    public List<Movement> Movements { get; set; } = [];
+}
+
+public enum Place { Tray, Bin, Extra }
+
+/// <summary>Pieces entering a place, or leaving it when <see cref="Quantity"/> is negative.</summary>
+public sealed class Movement
+{
+    public long Id { get; set; }
+    public Guid OperationId { get; set; }
+    public Place Place { get; set; }
+    /// <summary>Only for <see cref="Place.Bin"/>.</summary>
+    public int? OwnedSetId { get; set; }
+    public required string PartNum { get; set; }
+    public int ColorId { get; set; }
+    public PieceKind Kind { get; set; }
+    public int Quantity { get; set; }
+
+    public OwnedSet? OwnedSet { get; set; }
+}

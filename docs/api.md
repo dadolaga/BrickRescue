@@ -48,6 +48,24 @@ POST /api/placements
 }
 ```
 
+Three more pieces of a set, `POST /api/sets/7/counts`. With `"all": true` instead of `delta`, all the missing ones:
+
+```json
+{ "requestId": "[UUID]", "partNum": "3001", "colorId": 4, "kind": "normal", "delta": 3 }
+```
+
+`kind` is `normal` or `spare`. The undo needs only a new `requestId`. Both answer with the pieces and the sets as they are now:
+
+```json
+{
+  "operationId": "[UUID]",
+  "pieces": [{ "setId": 7, "partNum": "3001", "colorId": 4, "kind": "normal", "quantity": 3, "found": 5 }],
+  "sets": [{ "id": 7, "expected": 366, "found": 129, "binPieces": 131 }]
+}
+```
+
+`quantity` is what moved, `found` the new total. The sets have all the fields of `GET /sets`: `found` counts the normal pieces, `binPieces` also the spares.
+
 ## Responses
 
 Errors contain a `code`. The Italian message is written by the web app.
@@ -55,12 +73,15 @@ Errors contain a `code`. The Italian message is written by the web app.
 | Response | When |
 |---|---|
 | 201 | Saved. Contains `operationId` and the updated sets |
+| 200 | Nothing new to save: `requestId` already saved, or no piece missing (`operationId` is empty) |
 | 400 | Invalid data |
 | 404 | The set, piece or action does not exist |
 | 404 `catalog_empty` | The catalog has not been imported yet |
 | 409 `import_running` | An import is already running |
-| 409 `slot_taken` | The place is no longer free. Contains `newAllocations` |
-| 409 `already_moved` | Cannot undo, the pieces have already been moved |
+| 409 `slot_taken` | The place is no longer free. From phase 4A it contains `newAllocations` |
+| 409 `already_moved` | Cannot remove or undo, the pieces are no longer there |
+| 409 `already_undone` | The action has already been undone |
+| 409 `set_built` | The set is built and receives no pieces |
 | 503 `recognition_unavailable` | Brickognize does not answer |
 
 ## Real time

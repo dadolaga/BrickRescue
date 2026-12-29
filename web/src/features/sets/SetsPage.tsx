@@ -5,8 +5,8 @@ import { CatalogImport } from '../../components/CatalogImport';
 import { Icon } from '../../components/Icon';
 import { opensDialog } from '../../components/Dialog';
 import { Credit } from '../../components/Layout';
-import { Bin, Loading, PageHeader, Picture, Problem } from '../../components/ui';
-import { number, pieces, setNumber } from '../../i18n/format';
+import { Bin, Loading, PageHeader, Picture, Problem, Progress } from '../../components/ui';
+import { number, percent, setNumber } from '../../i18n/format';
 
 export function SetsPage() {
   const sets = useSets();
@@ -56,41 +56,49 @@ function NoSets() {
 
 function SetList({ sets }: { sets: SetSummary[] }) {
   const toSort = sets.filter((s) => s.status === 'to_sort');
-  const built = sets.filter((s) => s.status === 'built');
+  const expected = toSort.reduce((sum, s) => sum + s.expected, 0);
+  const found = toSort.reduce((sum, s) => sum + s.found, 0);
   return (
     <>
-      <div className="summary">
-        <div><b>{toSort.length}</b><span>set da smistare</span></div>
-        <div><b>{built.length}</b><span>{built.length === 1 ? 'montato' : 'montati'}</span></div>
-        <div><b>{number(toSort.reduce((sum, s) => sum + s.expected, 0))}</b><span>pezzi da sistemare</span></div>
+      {toSort.length > 0 && (
+        <div className="summary">
+          <div><span>Pezzi sistemati</span><b>{number(found)} di {number(expected)}</b>{expected > found && <span className="on-table">Ne mancano {number(expected - found)}.</span>}</div>
+          <Progress found={found} expected={expected} />
+        </div>
+      )}
+      <div className="sets" role="table" aria-label="I miei set">
+        <div className="sets-head" role="row">
+          {['Set', 'Contenitore', 'Pezzi', 'Mancano', 'Completamento', 'Azione'].map((name) => <span key={name} role="columnheader">{name}</span>)}
+        </div>
+        {sets.map((set) => <SetRow key={set.id} set={set} />)}
       </div>
-      {toSort.length > 0 && <Group title="Da smistare" sets={toSort} />}
-      {built.length > 0 && <Group title="Montati" sets={built} />}
       <div className="floating"><AddButton /></div>
     </>
   );
 }
 
-function Group({ title, sets }: { title: string; sets: SetSummary[] }) {
+/** A row of a table on wide screens, a card on the others. The whole row opens the set. */
+function SetRow({ set }: { set: SetSummary }) {
+  const missing = set.expected - set.found;
+  const built = set.status === 'built';
   return (
-    <section className="group">
-      <h2>{title}</h2>
-      <ul className="sets">
-        {sets.map((set) => (
-          <li key={set.id}>
-            <Link className="set-row" to={`/set/${set.id}`}>
-              <Bin number={set.binNumber} />
-              <Picture src={set.imageUrl} className="set-thumb" />
-              <span className="set-text">
-                <b>{set.name}</b>
-                <span>{setNumber(set.setNum)} · {set.year}</span>
-                <span>{pieces(set.expected)}</span>
-              </span>
-              <Icon name="next" size={20} />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <div className={built ? 'set-row built' : 'set-row'} role="row">
+      <span className="cell-bin" role="cell"><Bin number={set.binNumber} /></span>
+      <span className="cell-name" role="rowheader">
+        <Picture src={set.imageUrl} className="set-thumb" />
+        <span className="set-text">
+          <Link to={`/verifica/${set.id}`}>{set.name}</Link>
+          <span>{setNumber(set.setNum)}<span className="on-card"> · {built ? 'montato, non riceve pezzi' : missing === 0 ? 'completo' : missing === 1 ? 'manca 1 pezzo' : `mancano ${number(missing)} pezzi`}</span></span>
+        </span>
+      </span>
+      <span className="cell-number" role="cell">{number(set.expected)}</span>
+      <span className="cell-number" role="cell">{built ? 0 : number(missing)}</span>
+      <span className="cell-progress" role="cell">
+        {built ? <span className="on-table"><b>Montato</b>, non riceve pezzi</span> : <><Progress found={set.found} expected={set.expected} /><b>{percent(set.found, set.expected)}%</b></>}
+      </span>
+      <span className="cell-action" role="cell">
+        <Link className="button small" to={`/set/${set.id}/modifica`} state={opensDialog} aria-label={`Modifica ${set.name}`}>Modifica</Link>
+      </span>
+    </div>
   );
 }

@@ -1,5 +1,6 @@
 const paths = {
   back: 'M15 5l-7 7 7 7',
+  undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3',
   next: 'M9 5l7 7-7 7',
   plus: 'M12 4v16M4 12h16',
   close: 'M6 6l12 12M18 6L6 18',

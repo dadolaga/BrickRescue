@@ -5,14 +5,19 @@ import { Icon } from './Icon';
 /** Links that open a window pass this, so that closing it is the same as going back. */
 export const opensDialog = { dialog: true };
 
+/** The page under a window: /set/3/modifica is above the list, /verifica/3/modifica above that set. */
+export const pageBelow = (pathname: string) =>
+  pathname.startsWith('/set') ? '/set' : pathname.replace(/\/[^/]+$/, '');
+
 /**
  * Window above the page. It has its own address: the back button closes it, as people expect on the phone.
  * The element with `data-autofocus` receives the focus.
  */
-export function Dialog({ title, parent, children }: { title: string; parent: string; children: ReactNode }) {
+export function Dialog({ title, children }: { title: string; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const navigate = useNavigate();
-  const { state } = useLocation();
+  const { state, pathname } = useLocation();
+  const parent = pageBelow(pathname);
 
   useEffect(() => {
     const dialog = ref.current!;
@@ -41,3 +46,12 @@ export function Dialog({ title, parent, children }: { title: string; parent: str
     </dialog>
   );
 }
+
+/** Buttons at the end of a window, the main one last. `start` stays on the other side. */
+export const DialogButtons = ({ start, children }: { start?: ReactNode; children: ReactNode }) => (
+  <footer className="dialog-buttons">{start}<div>{children}</div></footer>
+);
+
+export const CloseButton = ({ children, autoFocus }: { children: ReactNode; autoFocus?: boolean }) => (
+  <button type="button" className="button" data-autofocus={autoFocus || undefined} onClick={(e) => e.currentTarget.closest('dialog')?.close()}>{children}</button>
+);
