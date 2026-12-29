@@ -21,13 +21,13 @@ Mockup names below are the titles of the frames in the mockups.
 
 **Needed from Davide:** three set numbers (one old, one recent, one Technic) and about 20 photos of real pieces with their codes.
 
-- [ ] Script that downloads the Rebrickable CSV files and checks their columns
-- [ ] For the three sets: normal pieces, spares, minifigures, stickers and a comparison with the official total
-- [ ] Find out how to recognize the sticker category
-- [ ] Find out whether the downloadable files include `part_mappings` and `color_mappings` with BrickLink codes. If so, the Rebrickable API and key are not needed
-- [ ] Read the terms of use of Rebrickable and Brickognize
-- [ ] Script that sends the photos to Brickognize and reports how often the right piece is among the first 3 proposals
-- [ ] Write the results in [External services](external-services.md#phase-0-results)
+- [x] Script that downloads the Rebrickable CSV files and checks their columns
+- [x] For the three sets: normal pieces, spares, minifigures, stickers and a comparison with the official total
+- [x] Find out how to recognize the sticker category
+- [x] Find out whether the downloadable files include `part_mappings` and `color_mappings` with BrickLink codes. If so, the Rebrickable API and key are not needed
+- [x] Read the terms of use of Rebrickable and Brickognize
+- [x] Script that sends the photos to Brickognize and reports how often the right piece is among the first 3 proposals
+- [x] Write the results in [External services](external-services.md#phase-0-results)
 
 **Not included:** app, Docker, database.
 
@@ -43,6 +43,7 @@ Mockup names below are the titles of the frames in the mockups.
 - [ ] Switch between built and to be sorted; remove with one confirmation
 - [ ] Set page with images, colors, codes and quantities
 - [ ] Italian dictionary for colors and categories
+- [ ] Credit to Rebrickable as the source of the data
 - [ ] "Stato del server"
 
 **Mockups:** I miei set, Aggiungi un set, Togli un set, PC: i miei set, PC: stato del server.

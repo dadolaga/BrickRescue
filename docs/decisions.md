@@ -16,3 +16,6 @@
 | 2026-12-29 | "Smista" on phone and tablet only. Code on GitHub |
 | 2026-12-29 | Keyboard shortcuts removed: on PC people use the mouse, with buttons on every piece |
 | 2026-12-29 | All documents in English, split by topic. Only the user interface is in Italian |
+| 2026-12-29 | Phase 0 scripts are single C# files in `tools/`, run with `dotnet run` |
+| 2026-12-29 | Rebrickable CSV files only, without API and key: they include the BrickLink codes |
+| 2026-12-29 | Davide sends the test photos to Brickognize himself, with hidden data removed |

@@ -61,7 +61,6 @@ riordina-lego/
 |---|---|---|
 | `APP_PORT` | Port on the home network | `8090` |
 | `DB_PASSWORD` | PostgreSQL password | to be set |
-| `REBRICKABLE_KEY` | Only if phase 0 shows it is needed | empty |
 
 - Two containers, `app` and `db`, with pinned versions and `restart: unless-stopped`.
 - The PostgreSQL port is not published. Data is kept in a Docker volume.

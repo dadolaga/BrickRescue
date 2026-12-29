@@ -42,6 +42,13 @@ Each fact lives in one file. Link to it instead of repeating it. Keep `README.md
 - If the mockups and the documents disagree, the documents win.
 - Davide cares about the result. Show code only when it matters or when he asks.
 
+## Replies to Davide
+
+- Answer fast: do only the steps the request needs, and run independent steps together. Never skip a needed check to save time.
+- Make them quick to understand: result first, short sentences, plain words. No preambles, no repetitions.
+- Make them clean and good-looking: short sections, tables for comparisons, bold only for key words, no walls of text.
+- A simple question gets one or two sentences, with no headings.
+
 ## Rules that must not be broken
 
 - A piece is an exact Rebrickable part number plus a color. Never merge mold variants.
@@ -57,6 +64,7 @@ Each fact lives in one file. Link to it instead of repeating it. Keep `README.md
 
 ## User interface
 
+- The interface must look good and be understood at a glance: clean layout, generous spacing, consistent colors and sizes, one main action per screen, the important number or image largest.
 - The interface must need no learning. On PC everything is done with the mouse and visible buttons. Do not add keyboard shortcuts that people have to remember.
 - Update numbers immediately, before the server answers, and correct them if it refuses.
 - Filter in the browser. No confirmation dialogs, except when removing a set.

@@ -10,7 +10,7 @@ Imported from Rebrickable.
 | `part` | `part_num` PK, `name`, `category` |
 | `color` | `id` PK, `name`, `rgb`, `is_trans` |
 | `set_part` | `set_num`, `part_num`, `color_id`, `kind`, `quantity`, `image_url`. PK on the first four |
-| `part_alias` | `bricklink_id`, `part_num`. PK on both |
+| `part_alias` | `bricklink_id`, `part_num`, `is_export`. PK on the first two |
 | `color_alias` | `color_id` PK, `bricklink_color_id` |
 
 `kind` is `normal`, `spare`, `minifig` or `sticker`.
@@ -41,13 +41,14 @@ Imported from Rebrickable.
 
 ## Catalog import
 
-Files used: `sets`, `parts`, `part_categories`, `colors`, `inventories`, `inventory_parts`, `inventory_minifigs`, `inventory_sets`.
+Files used: `sets`, `parts`, `part_categories`, `colors`, `inventories`, `inventory_parts`, `inventory_minifigs`, `inventory_sets`, `part_mappings`, `color_mappings`. Addresses and findings are in [External services](external-services.md#phase-0-results).
 
 - A set can have several inventory versions, not always starting from 1. Use the highest.
 - `is_spare` true becomes `spare`.
 - Minifigure pieces come from `inventory_minifigs` and then from the minifigure's own inventory, multiplying the quantities. They become `minifig`.
 - Sets contained in other sets, `inventory_sets`, are expanded in the same way.
-- Pieces in the sticker category become `sticker`.
+- Pieces in the category named "Stickers" become `sticker`.
+- From the mappings, keep only the rows with `ext_system` equal to `BL`. `is_export` comes from `is_export_id` and marks the code to use in the BrickLink list. `color_alias` keeps only the export code.
 - Rows with the same set, piece, color and kind are added together.
 - The import can be repeated without creating duplicates. Pieces and colors used by movements are never deleted.
 
