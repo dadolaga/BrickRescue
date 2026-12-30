@@ -13,8 +13,15 @@ import { AddSetDialog } from './features/sets/AddSetDialog';
 import { RemoveSetDialog } from './features/sets/RemoveSetDialog';
 import { EditSetDialog } from './features/sets/EditSetDialog';
 import { WhoPage } from './features/people/WhoPage';
+import { SearchPage } from './features/search/SearchPage';
 import { SetsPage } from './features/sets/SetsPage';
+import { FiltersDialog } from './features/sorting/FiltersDialog';
+import { SortPage } from './features/sorting/SortPage';
+import { WherePage } from './features/sorting/WherePage';
 import { StatusPage } from './features/status/StatusPage';
+import { startArrivals } from './features/tray/arrivals';
+import { CorrectDialog } from './features/tray/CorrectDialog';
+import { TrayPage } from './features/tray/TrayPage';
 import './styles.css';
 
 const client = new QueryClient({
@@ -31,6 +38,7 @@ const client = new QueryClient({
 });
 
 startLive(client);
+startArrivals();
 
 /** Without a name there is nothing to see: every action says who did it. */
 const WithName = ({ children }: { children: ReactNode }) => (useStore(meStore) ? children : <WhoPage />);
@@ -50,6 +58,14 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/verifica/:id" element={<CheckPage />}>
               <Route path="modifica" element={<EditSetDialog />} />
               <Route path="togli" element={<RemoveSetDialog />} />
+            </Route>
+            <Route path="/cerca" element={<SearchPage />} />
+            <Route path="/smista" element={<SortPage />}>
+              <Route path="filtri" element={<FiltersDialog />} />
+              <Route path="pezzo/:partNum/:colorId" element={<WherePage />} />
+            </Route>
+            <Route path="/vassoio" element={<TrayPage />}>
+              <Route path="correggi/:partNum/:colorId" element={<CorrectDialog />} />
             </Route>
             <Route path="/stato" element={<StatusPage />} />
             <Route path="*" element={<Navigate to="/set" replace />} />

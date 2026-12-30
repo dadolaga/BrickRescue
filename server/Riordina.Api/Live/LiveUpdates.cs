@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.SignalR;
 using Riordina.Api.Counting;
+using Riordina.Api.Data;
 using Riordina.Api.Sets;
+using Riordina.Api.Sorting;
 
 namespace Riordina.Api.Live;
 
@@ -35,10 +37,17 @@ public sealed class LiveUpdates(IHubContext<SortingHub> hub)
 
 /// <summary>Both the answer to who made a change and the event for all the others.</summary>
 /// <param name="OperationId">The operation just saved. Empty when no pieces have moved.</param>
-/// <param name="Action">What to add to the list of the last actions. Empty for an undo.</param>
-/// <param name="UndoneOperationId">What to take away from that list.</param>
-public sealed record Change(long Revision, Guid? OperationId = null, int? PersonId = null, SetAction? Action = null, Guid? UndoneOperationId = null, int? RemovedSetId = null)
+/// <param name="UndoneOperationId">What to take away from the lists of the last actions.</param>
+public sealed record Change(long Revision, Guid? OperationId = null, OperationType? Type = null, int? PersonId = null, Guid? UndoneOperationId = null, int? RemovedSetId = null)
 {
     public IReadOnlyList<PieceCount> Pieces { get; init; } = [];
     public IReadOnlyList<SetSummary> Sets { get; init; } = [];
+    /// <summary>What has entered or left the tray.</summary>
+    public IReadOnlyList<TrayMove> Tray { get; init; } = [];
+    /// <summary>The moved pieces, across all the sets.</summary>
+    public IReadOnlyList<PieceState> Parts { get; init; } = [];
+    /// <summary>What to add to the last actions of each set. Empty for an undo.</summary>
+    public IReadOnlyList<SetAction> Actions { get; init; } = [];
+    /// <summary>What to add to the last actions of who sorts. Empty for a count and for an undo.</summary>
+    public LogEntry? Log { get; init; }
 }

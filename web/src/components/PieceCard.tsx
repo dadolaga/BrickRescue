@@ -11,7 +11,8 @@ interface Props {
   color: Color;
   /** How many are marked, including the taps not saved yet. */
   found: number;
-  allLabel: string;
+  /** The list of all the sets: what is found goes in the tray. */
+  everywhere: boolean;
   /** First result of the search: Enter goes to it. */
   selected: boolean;
   /** The whole card is one stop of the Tab key. Otherwise its buttons are. */
@@ -32,7 +33,7 @@ interface Props {
 }
 
 /** A piece to count. On PC a card with the missing number in large type, on the phone a row. */
-export const PieceCard = memo(function PieceCard({ id, piece, color, found, allLabel, selected, focusable, note, noteColor, claimed, lockedBy, current, onAdd, onClaim, onSelect }: Props) {
+export const PieceCard = memo(function PieceCard({ id, piece, color, found, everywhere, selected, focusable, note, noteColor, claimed, lockedBy, current, onAdd, onClaim, onSelect }: Props) {
   const missing = Math.max(0, piece.quantity - found);
   const done = missing === 0;
   const name = `${piece.name}, ${colorName(color.name)}`;
@@ -56,7 +57,7 @@ export const PieceCard = memo(function PieceCard({ id, piece, color, found, allL
       </div>
       <div className="piece-missing">
         <b>{done ? <Icon name="check" size={38} /> : missing}</b>
-        <span>{done ? 'ci sono tutti' : missing === 1 ? `manca, su ${piece.quantity}` : `mancano, su ${piece.quantity}`}</span>
+        <span>{everywhere ? (done ? 'trovati tutti' : 'da trovare') : done ? 'ci sono tutti' : missing === 1 ? `manca, su ${piece.quantity}` : `mancano, su ${piece.quantity}`}</span>
       </div>
       <div className="piece-count">
         <button type="button" className="minus" tabIndex={tab} aria-label={`Togli uno: ${name}`} disabled={found === 0 || locked} onClick={() => onAdd(piece, -1, found)}>−</button>
@@ -64,7 +65,7 @@ export const PieceCard = memo(function PieceCard({ id, piece, color, found, allL
         <button type="button" className="plus" tabIndex={tab} aria-label={`Aggiungi uno: ${name}`} disabled={done || locked} onClick={() => onAdd(piece, 1, found)}>+</button>
       </div>
       <div className="piece-links">
-        {(done || !locked) && <button type="button" className="piece-all" tabIndex={tab} disabled={done} onClick={() => onAdd(piece, 'all', found)}>{done ? 'Completo' : allLabel}</button>}
+        {(done || !locked) && <button type="button" className="piece-all" tabIndex={tab} disabled={done} onClick={() => onAdd(piece, 'all', found)}>{done ? 'Completo' : everywhere ? 'Trovati tutti' : 'Ci sono tutti'}</button>}
         {locked ? <b className="piece-claimed">Lo cerca {lockedBy}</b>
           : !done && (<button type="button" className="piece-claim" tabIndex={tab} aria-pressed={claimed} aria-label={`Lo cerco io: ${name}`} onClick={() => onClaim(piece, !claimed)}>
               {claimed && <Icon name="check" size={16} />}Lo cerco io

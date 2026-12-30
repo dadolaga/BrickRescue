@@ -8,6 +8,7 @@ using Riordina.Api.Data;
 using Riordina.Api.Live;
 using Riordina.Api.People;
 using Riordina.Api.Sets;
+using Riordina.Api.Sorting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,6 +45,8 @@ var api = app.MapGroup("/api");
 api.MapCatalog();
 api.MapSets();
 api.MapCounting();
+api.MapSorting();
+api.MapTray();
 api.MapPeople();
 api.MapFallback(() => Errors.NotFound("not_found"));
 app.MapHub<SortingHub>("/hubs/sorting");

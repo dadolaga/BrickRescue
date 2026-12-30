@@ -31,7 +31,7 @@ Only sets to be sorted take part. Built and removed sets do not.
 4. If still tied, the lowest container number wins.
 5. If there are more pieces than the winner needs, the rest goes to the next candidate, in the same order.
 6. For what is left, look for sets that list the piece as a spare not yet found, in the same order. Record it as a spare.
-7. For what is still left, if it is a minifigure piece, the app shows the possible sets and the person chooses. It is not counted.
+7. For what is still left, if it is a minifigure piece, the app shows the sets whose minifigures still lack it and the person chooses, or says "In più". It is not counted.
 8. Everything else goes to "In più".
 
 Compare percentages as whole numbers (`foundA × expectedB` against `foundB × expectedA`), not as rounded values.
@@ -46,6 +46,8 @@ Compare percentages as whole numbers (`foundA × expectedB` against `foundB × e
 | Needed by no one | already complete | already complete | already complete | **In più** |
 | 6 pieces: A is missing 4, B is missing 12 | 77% | 31% | not needed | **4 in A, 2 in B** |
 
+A piece that is in no set to be sorted goes to "In più" without being recorded.
+
 ## Tray
 
 - A piece in the tray is no longer to be found, but it counts towards a percentage only once it reaches a container.
@@ -56,11 +58,12 @@ Compare percentages as whole numbers (`foundA × expectedB` against `foundB × e
 
 ## Several people at once
 
-- Every tap is saved as an addition or a removal, never as a total. If two people add 2 and 3, the result is +5.
+- Every tap is saved as an addition or a removal, never as a total. If two people add 2 and 3, the result is +5. In "Cerca i pezzi" the taps on a piece are saved together when the person leaves it.
 - "Ci sono tutti" and "Trovati tutti" are computed by the server from what is missing at that moment.
 - If someone else has taken the proposed place, the server saves nothing and answers with the new containers.
 - If only the order of the percentages has changed and the place is still free, the server accepts: the person has already put the piece where the app said.
 - While checking a set, whoever stays on a piece for more than a second is looking for it, and the others can no longer select it. If two people arrive together, the first one keeps it.
+- The same happens in "Cerca i pezzi", the list of all the sets. The two are separate: a piece held there can still be counted while checking a set.
 - The piece is free again when that person moves to another one, leaves the page or loses the connection.
 - "Lo cerco io" keeps the piece also while that person is on other pieces.
 - Both expire after 10 minutes without activity by that person on that piece.

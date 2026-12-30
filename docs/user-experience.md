@@ -52,6 +52,7 @@ The same card is used in "Cerca i pezzi" and "Verifica un set".
 | "Lo cerco io" | Keeps the piece for you also while you are on others |
 
 - Each card shows the image, name, color and code, how many are missing in large type, and how many have been marked.
+- In "Cerca i pezzi" the large number is how many are still to be found, and the one between `−` and `+` is how many are in the tray.
 - When none are missing, the card turns green with a check mark and stays in place.
 
 ### Keys on PC
@@ -78,6 +79,7 @@ On PC, "Verifica un set" opens with a field for the number or name. If the set i
 - On entry the app asks "Chi smista oggi?" and remembers the name on that device. "Cambia nome" is in the side menu, and on the phone in the circle at the top of "I miei set".
 - Each person has a color, the same on all devices.
 - The side menu shows who is connected and on which set. "I miei set" shows them on the row of the set.
+- "Cerca i pezzi" works in the same way, for the list of all the sets.
 - While checking a set, "Su questo set" shows the piece each of the others is on, with its count changing live. On phone and tablet it is above the buttons at the bottom. Pressing it goes to that piece.
 - On the piece card, the others appear with their color and name. When they count, the card shows for a few seconds how many, for example "+3 Mamma".
 - After a second on a piece it is yours: for the others the card turns gray, its buttons stop working and they read "Lo cerca" and your name. `Tab`, `Enter` and the arrows skip it.
@@ -94,21 +96,43 @@ On PC, "Verifica un set" opens with a field for the number or name. If the set i
 - On PC a column on the right, also fixed while scrolling, shows container, percentage, checkboxes, last actions and undo.
 - A built set shows its pieces without counting.
 
+## Searching the pieces of all sets
+
+- One list, starting from the pieces needed in the largest number. It is sorted again only when the search or the color changes.
+- While you are on a piece you are still counting it: the card says "In conto" and nothing reaches the tray. When you go to another piece, to the search, to another page or click elsewhere, the total goes in the tray at once, with a single notice for the others.
+- During the count, undo takes away the last tap. After it, undo takes away the whole count of that piece.
+- The colors with the most pieces come first. "Altri colori" shows the rest.
+- On the right: how many pieces are in the tray, who is searching, last actions and keys.
+
+## Sorting
+
+- "Smista" asks for the color of the bag and remembers it on that device. Next to it are the similar colors, one tap away. "Altri colori" changes bag.
+- The search bar filters by name, size or code. "Filtri" has size and type, only with choices that exist in that color.
+- After "Messo via" the list comes back where it was, with the same color and without search and filters.
+- Pieces that no set misses are at the bottom, with "solo scorta", "minifigure" or "completo". They can be opened too.
+- "Annulla l'ultimo" undoes the last piece put away by that person.
+- On the phone the list and the container take turns on the screen. On the tablet they are side by side, with the last pieces put away by everybody.
+
 ## Where to put a piece
 
 "Dove metterlo" shows the container number as large as possible. When the pieces are split between containers, it shows each container with its quantity.
+
+The containers on screen do not change on their own while the person is walking there. If the place has been taken in the meantime, the app saves nothing, says who took it and shows the new container.
 
 ## Tray
 
 - The main view, "Pezzi", lists pieces in order of arrival. New ones are at the bottom with a "Nuovo" label.
 - Tapping a piece shows how many to put in each container, with "Messi via" and "Correggi".
-- The "Nuovo" label disappears, on that device, when the piece is opened.
-- The second view, "Contenitori", groups the same pieces by container.
+- The "Nuovo" label is only for pieces found by others. It disappears, on that device, when the piece is opened, or on PC when leaving the tray.
+- The second view, "Contenitori", groups the same pieces by container, and puts away all those of one container together.
+- On PC "Pezzi" is a table with everything already open.
+- "Annulla l'ultima" undoes the last thing that person put away or corrected.
 
 ## New pieces notice
 
 - It appears at the top of any screen on phone and tablet, with the quantity and the name of who found the pieces. Tapping it opens the tray.
 - It plays a sound only for pieces added by other people. When many arrive in a row, there is at most one sound every 5 seconds and a single notice with the total.
+- On PC there is no notice, and the sound plays only while the tray is open.
 - If the tray is already open, the piece is added at the bottom and only the sound plays.
 - The sound can be turned off from the tray, for that device.
 - It works only while the app is open and the screen is on. See the HTTP limits in [Architecture](architecture.md#limits-of-http).

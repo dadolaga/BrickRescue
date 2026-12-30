@@ -1,16 +1,20 @@
 export class ApiError extends Error {
-  constructor(readonly status: number, readonly code: string) {
+  /** `body` is the whole answer: some refusals say what to do instead. */
+  constructor(readonly status: number, readonly code: string, readonly body: unknown = null) {
     super(code);
   }
 }
 
 export async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
   let response: Response;
+  const text = body === undefined ? undefined : JSON.stringify(body);
   try {
     response = await fetch(`/api${path}`, {
       method,
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: text,
+      // A change made while closing the page must still arrive. Browsers allow it only for small requests.
+      keepalive: text !== undefined && text.length < 10_000,
       // When the Wi-Fi drops, a request can stay open for minutes.
       signal: AbortSignal.timeout(15_000),
     });
@@ -19,7 +23,7 @@ export async function api<T>(method: string, path: string, body?: unknown): Prom
   }
   if (!response.ok) {
     const error = (await response.json().catch(() => null)) as { code?: string } | null;
-    throw new ApiError(response.status, error?.code ?? 'server_error');
+    throw new ApiError(response.status, error?.code ?? 'server_error', error);
   }
   return (response.status === 204 ? undefined : await response.json()) as T;
 }

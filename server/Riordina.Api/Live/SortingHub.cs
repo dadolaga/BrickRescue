@@ -7,7 +7,7 @@ namespace Riordina.Api.Live;
 public sealed record PieceRef(string PartNum, int ColorId, PieceKind Kind);
 
 /// <param name="PageId">One for each open page: the same person can use several devices. It stays the same after a reconnection.</param>
-/// <param name="Piece">The piece they are on.</param>
+/// <param name="Piece">The piece they are on. Without a set, it is in the list of all the sets.</param>
 /// <param name="Holds">They have been on it for more than a second: the others can no longer select it.</param>
 public sealed record OnlinePerson(string PageId, int PersonId, int? SetId, PieceRef? Piece, bool Holds);
 
@@ -65,8 +65,8 @@ public sealed class Presence(IHubContext<SortingHub> hub)
         }
     }
 
-    /// <summary>Whether someone else holds this piece of a set.</summary>
-    public bool IsHeldByOther(int personId, int setId, string partNum, int colorId)
+    /// <summary>Whether someone else holds this piece of a set, or of the list of all the sets.</summary>
+    public bool IsHeldByOther(int personId, int? setId, string partNum, int colorId)
     {
         lock (_lock)
             return _pages.Values.Any(p => p.Person.Holds && p.Person.PersonId != personId && p.Person.SetId == setId
@@ -122,7 +122,7 @@ public sealed class SortingHub(Presence presence) : Hub
 {
     /// <summary>Who is using this device and which piece they are on.</summary>
     public void Here(string pageId, int personId, int? setId, PieceRef? piece) =>
-        presence.Set(Context.ConnectionId, new(pageId, personId, setId, setId is null ? null : piece, false));
+        presence.Set(Context.ConnectionId, new(pageId, personId, setId, piece, false));
 
     public override Task OnDisconnectedAsync(Exception? exception)
     {

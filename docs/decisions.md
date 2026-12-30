@@ -35,3 +35,10 @@
 | 2026-12-29 | Presence and claims go to every device: with few people there is no need to separate them by set |
 | 2026-12-29 | Asked by Davide: after a second on a piece it belongs to that person and the others cannot select it. "Lo cerco io" is no longer only a notice |
 | 2026-12-30 | Arrow keys also move between the pieces on PC, asked by Davide |
+| 2026-12-30 | Phases 4A and 4B done together, as chosen by Davide |
+| 2026-12-30 | Chosen by Davide: a piece that is in none of the sets goes to "In più" without being recorded. If a set that uses it is added later, the app does not know it is there |
+| 2026-12-30 | Chosen by Davide: in "Cerca i pezzi" a piece belongs to whoever has been on it for more than a second, as when checking a set |
+| 2026-12-30 | A single live event for sets and tray, so that every change has one order. `TrayUpdated` dropped |
+| 2026-12-30 | "Smista": name, size and code are searched from the list. The filters window has only size and type |
+| 2026-12-30 | Similar colors, containers and the assignment rule are computed by the server |
+| 2026-12-30 | Asked by Davide: in "Cerca i pezzi" pieces reach the tray only when going to another piece. Until then they are being counted, on that PC only |

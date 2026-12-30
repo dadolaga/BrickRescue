@@ -30,18 +30,89 @@ export interface PieceRef { partNum: string; colorId: number; kind: PieceKind }
 export interface Change {
   revision: number;
   operationId: string | null;
+  type: OperationType | null;
   personId: number | null;
-  action: SetAction | null;
   undoneOperationId: string | null;
   removedSetId: number | null;
   /** `quantity` is what has moved, `found` what there is now. */
   pieces: (PieceRef & { setId: number; quantity: number; found: number })[];
   sets: SetSummary[];
+  /** What has entered the tray, or left it when negative. */
+  tray: { partNum: string; colorId: number; quantity: number }[];
+  /** The moved pieces, across all the sets. */
+  parts: PartState[];
+  actions: SetAction[];
+  log: LogEntry | null;
+}
+
+/** `place`: from the hand to the containers. `find`: into the tray. `store`: from the tray to the containers. `correct`: the tray had another quantity. */
+export type OperationType = 'count' | 'undo' | 'place' | 'find' | 'store' | 'correct';
+
+/** A piece across all the sets to be sorted. */
+export interface PartState {
+  partNum: string;
+  colorId: number;
+  /** Normal pieces the sets still need, those in the tray included. */
+  missing: number;
+  spares: number;
+  minifigs: number;
+  tray: number;
+}
+
+export interface Part extends PartState {
+  name: string;
+  category: string;
+  imageUrl: string | null;
+  /** Of the last change applied by the browser. */
+  revision?: number;
+}
+
+/** `similar`: colors easily mixed up with this one, closest first. */
+export interface PartColor extends Color { similar: number[] }
+
+export interface PartList { revision: number; pieces: Part[]; colors: PartColor[] }
+
+/** Without a set it is "In più". */
+export interface Allocation { place: 'bin' | 'extra'; setId: number | null; kind: PieceKind; quantity: number }
+
+export interface Suggestion {
+  quantity: number;
+  allocations: Allocation[];
+  /** Pieces that may belong to a minifigure: the person picks one of the choices, or "In più". */
+  toChoose: number;
+  choices: { setId: number; quantity: number }[];
+}
+
+/** The refusal when someone else has just taken the place. */
+export interface PlaceTaken { takenBy: number | null; takenSetId: number; newAllocations: Suggestion }
+
+export interface TrayItem {
+  partNum: string;
+  name: string;
+  colorId: number;
+  colorName: string;
+  imageUrl: string | null;
+  quantity: number;
+  /** Grows every time someone finds more of them. */
+  lastArrival: number;
+  foundBy: number | null;
+  where: Suggestion;
+}
+
+/** Something done by sorting, searching or with the tray. */
+export interface LogEntry {
+  id: string;
+  type: OperationType;
+  personId: number | null;
+  createdAt: string;
+  moves: { partNum: string; name: string; colorId: number; colorName: string; place: 'tray' | 'bin' | 'extra'; setId: number | null; quantity: number }[];
 }
 
 export interface SetAction extends PieceRef {
+  /** Of the operation: the same one can have several pieces. */
   id: string;
-  setId: number;
+  /** Empty for the list of all the sets. */
+  setId: number | null;
   /** Empty for what was done before people had names. */
   personId: number | null;
   quantity: number;
@@ -50,7 +121,7 @@ export interface SetAction extends PieceRef {
 
 export interface Person { id: number; name: string }
 
-/** A page open on some device. `holds`: nobody else can select that piece. */
+/** A page open on some device. A piece without a set is in the list of all the sets. `holds`: nobody else can select that piece. */
 export interface OnlinePerson { pageId: string; personId: number; setId: number | null; piece: PieceRef | null; holds: boolean }
 
 /** "Lo cerco io". */

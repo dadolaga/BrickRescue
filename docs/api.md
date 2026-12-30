@@ -17,12 +17,13 @@ All endpoints are under `/api` and use JSON. Every change to pieces includes `re
 | 3 | GET, POST | `/people` | Names; add a name. A name that already exists gives back that person |
 | 3 | GET, PUT | `/claims` | Who is looking for what; "Lo cerco io", or make it last longer |
 | 3 | DELETE | `/claims/{id}` | Stop looking |
-| 4A | GET | `/parts` | Single list of the pieces of all sets |
-| 4A | GET | `/suggestions` | Containers for a piece, color and quantity |
+| 4A | GET | `/parts` | Single list of the pieces of all sets to be sorted, with their colors and the similar ones |
+| 4A | GET | `/suggestions?partNum=&colorId=&quantity=` | Containers for a piece, color and quantity |
 | 4A | POST | `/placements` | Record pieces put away |
+| 4A | GET | `/actions?type=place` | Last 30 actions of everybody of those types, without those undone. `type` can be repeated |
 | 4B | GET | `/tray` | Pieces in order of arrival, each with its containers |
 | 4B | POST | `/tray/items` | Put pieces in the tray or take them out: `delta` or `all: true` |
-| 4B | POST | `/tray/placements` | From the tray to one or more containers |
+| 4B | POST | `/tray/placements` | From the tray to one or more containers. `items` has one or more pieces, each with its `allocations` |
 | 4B | POST | `/tray/corrections` | Quantity really seen in the tray |
 | 5 | POST | `/recognitions` | Photo, returns the proposals |
 | 6 | GET | `/missing` | Missing pieces of one set or all, and where else they are |
@@ -44,11 +45,13 @@ POST /api/placements
   "partNum": "3001",
   "colorId": 4,
   "allocations": [
-    { "place": "bin", "ownedSetId": 1, "kind": "normal", "quantity": 4 },
-    { "place": "bin", "ownedSetId": 2, "kind": "normal", "quantity": 2 }
+    { "place": "bin", "setId": 1, "kind": "normal", "quantity": 4 },
+    { "place": "bin", "setId": 2, "kind": "normal", "quantity": 2 }
   ]
 }
 ```
+
+`setId` is empty when `place` is `extra`. `/suggestions` answers with the same `allocations`, plus `toChoose` and `choices` for the pieces of minifigures: the person picks a set, and the app sends them as `minifig`, or as `extra`.
 
 Three more pieces of a set, `POST /api/sets/7/counts`. With `"all": true` instead of `delta`, all the missing ones:
 
@@ -62,15 +65,19 @@ Three more pieces of a set, `POST /api/sets/7/counts`. With `"all": true` instea
 {
   "revision": 1798579142011,
   "operationId": "[UUID]",
+  "type": "count",
   "personId": 1,
-  "action": { "id": "[UUID]", "setId": 7, "personId": 1, "partNum": "3001", "colorId": 4, "kind": "normal", "quantity": 3, "createdAt": "2026-12-29T21:22:00Z" },
+  "actions": [{ "id": "[UUID]", "setId": 7, "personId": 1, "partNum": "3001", "colorId": 4, "kind": "normal", "quantity": 3, "createdAt": "2026-12-29T21:22:00Z" }],
+  "log": null,
   "undoneOperationId": null,
   "pieces": [{ "setId": 7, "partNum": "3001", "colorId": 4, "kind": "normal", "quantity": 3, "found": 5 }],
-  "sets": [{ "id": 7, "expected": 366, "found": 129, "binPieces": 131 }]
+  "sets": [{ "id": 7, "expected": 366, "found": 129, "binPieces": 131 }],
+  "tray": [],
+  "parts": [{ "partNum": "3001", "colorId": 4, "missing": 20, "spares": 1, "minifigs": 0, "tray": 6 }]
 }
 ```
 
-`action` is empty for an undo, which has `undoneOperationId` instead. `quantity` is what moved, `found` the new total. The sets have all the fields of `GET /sets`: `found` counts the normal pieces, `binPieces` also the spares.
+`actions` has what to add to the last actions of each set, `log` what to add to those of `/actions`. Both are empty for an undo, which has `undoneOperationId` instead. `tray` is what entered or left the tray, `parts` the numbers of the moved pieces across all the sets. `quantity` is what moved, `found` the new total. The sets have all the fields of `GET /sets`: `found` counts the normal pieces, `binPieces` also the spares.
 
 ## Responses
 
@@ -84,11 +91,11 @@ Errors contain a `code`. The Italian message is written by the web app.
 | 404 | The set, piece or action does not exist |
 | 404 `catalog_empty` | The catalog has not been imported yet |
 | 409 `import_running` | An import is already running |
-| 409 `slot_taken` | The place is no longer free. From phase 4A it contains `newAllocations` |
+| 409 `slot_taken` | The place is no longer free. When putting pieces away it also has `takenBy`, `takenSetId` and `newAllocations`, in the form of `/suggestions` |
 | 409 `already_moved` | Cannot remove or undo, the pieces are no longer there |
 | 409 `already_undone` | The action has already been undone |
 | 409 `not_yours` | The action was done by someone else |
-| 409 `piece_taken` | Someone else is already looking for this piece of the set |
+| 409 `piece_taken` | Someone else is already looking for this piece, in that set or in the list of all the sets |
 | 404 `person_not_found` | The name does not exist: the app asks for it again |
 | 409 `set_built` | The set is built and receives no pieces |
 | 503 `recognition_unavailable` | Brickognize does not answer |
@@ -99,12 +106,11 @@ SignalR on `/hubs/sorting`. Everybody receives every event.
 
 | Event | Content |
 |---|---|
-| `SetUpdated` | The same content as the answer to a change of pieces. For a set added or changed only `sets` is filled in, for a set removed only `removedSetId` |
-| `TrayUpdated` | Tray changes, with the person and the pieces added, used for the notice |
+| `SetUpdated` | The same content as the answer to a change of pieces, tray included: it is also used for the new pieces notice. For a set added or changed only `sets` is filled in, for a set removed only `removedSetId` |
 | `ClaimsChanged` | Empty: ask `/claims` again |
 | `PeopleOnline` | Every open page: person, set, piece they are on, and `holds` when the others can no longer select it |
 
-The devices call `Here(pageId, personId, setId, piece)` when they connect and at every change of set or piece, and at every count. The server decides who holds a piece, so there is only one order of arrival.
+The devices call `Here(pageId, personId, setId, piece)` when they connect and at every change of set or piece, and at every count. Without a set, the piece is in the list of all the sets. The server decides who holds a piece, so there is only one order of arrival.
 
 Answers and events can arrive in any order. Each has a `revision`, which follows the order of the commits, and every set has the one of its numbers: a lower one than what is on screen is ignored.
 

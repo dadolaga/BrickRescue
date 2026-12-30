@@ -2,33 +2,38 @@ import { useEffect } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { useConnected, useOthers } from '../api/live';
 import { setMe, useMe } from '../api/me';
-import { useSets } from '../api/queries';
-import { usePending } from '../features/check/useCounting';
+import { useWaiting } from '../api/outbox';
+import { useSets, useTray } from '../api/queries';
 import { useDelayed } from '../features/sets/useDelayed';
+import { NewPieces } from '../features/tray/NewPieces';
+import { number } from '../i18n/format';
 import { Icon } from './Icon';
 import { Avatar, useNames } from './people';
 
-/** On the phone a set is checked starting from "I miei set". `pcOnly` sections do not appear on the tablet either. */
-const sections: { to: string; label: string; phone?: string; pcOnly?: boolean }[] = [
+/** On the phone a set is checked starting from "I miei set". Some sections need a mouse, others a device in the hand. */
+const sections: { to: string; label: string; phone?: string; only?: 'pc-only' | 'touch-only' }[] = [
   { to: '/set', label: 'I miei set', phone: 'Set' },
   { to: '/verifica', label: 'Verifica un set' },
-  { to: '/stato', label: 'Stato del server', pcOnly: true },
+  { to: '/cerca', label: 'Cerca i pezzi', only: 'pc-only' },
+  { to: '/smista', label: 'Smista', phone: 'Smista', only: 'touch-only' },
+  { to: '/vassoio', label: 'Vassoio', phone: 'Vassoio' },
+  { to: '/stato', label: 'Stato del server', only: 'pc-only' },
 ];
 
 export function Layout() {
   const { pathname } = useLocation();
   // The braces matter: recent browsers return a promise from scrollTo, and React would take it for a cleanup function.
-  const page = pathname.startsWith('/set') ? '/set' : pathname.replace(/\/(modifica|togli)$/, ''); // Opening a window must not move the page below.
+  // Opening a window must not move the page below, and "Smista" looks after its own list.
+  const page = /^\/(set|smista|vassoio)\b/.exec(pathname)?.[0] ?? pathname.replace(/\/(modifica|togli)$/, '');
   useEffect(() => { window.scrollTo(0, 0); }, [page]);
 
-  // With a single section the bar at the bottom of the phone would be of no use.
   const onPhone = sections.filter((s) => s.phone);
   return (
     <div className="layout">
       <nav className="side" aria-label="Sezioni">
         <div className="brand">Riordina</div>
         {sections.map((s) => (
-          <NavLink key={s.to} to={s.to} className={s.pcOnly ? 'pc-only' : undefined}>{s.label}</NavLink>
+          <NavLink key={s.to} to={s.to} className={s.only}>{s.label}{s.to === '/vassoio' && <TrayCount />}</NavLink>
         ))}
         <Online />
         <Me />
@@ -36,13 +41,18 @@ export function Layout() {
       </nav>
       <main><Outlet /></main>
       <Connection />
-      {onPhone.length > 1 && (
-        <nav className="bottom" aria-label="Sezioni">
-          {onPhone.map((s) => <NavLink key={s.to} to={s.to}>{s.phone}</NavLink>)}
-        </nav>
-      )}
+      <NewPieces />
+      <nav className="bottom" aria-label="Sezioni">
+        {onPhone.map((s) => <NavLink key={s.to} to={s.to}><span>{s.phone}{s.to === '/vassoio' && <TrayCount />}</span></NavLink>)}
+      </nav>
     </div>
   );
+}
+
+/** How many pieces are waiting to be put away. */
+function TrayCount() {
+  const total = useTray().data?.reduce((sum, i) => sum + i.quantity, 0) ?? 0;
+  return total > 0 && <span className="tray-count" aria-label={`${number(total)} nel vassoio`}>{number(total)}</span>;
 }
 
 /** Who else is using the app, and on which set. */
@@ -56,7 +66,7 @@ function Online() {
       <h2>Adesso</h2>
       {others.map((p) => {
         const set = sets?.find((s) => s.id === p.setId);
-        const content = <><Avatar id={p.personId} size={30} /><span><b>{nameOf(p.personId)}</b><span>{set?.name ?? 'Collegato'}</span></span></>;
+        const content = <><Avatar id={p.personId} size={30} /><span><b>{nameOf(p.personId)}</b><span>{set?.name ?? (p.piece ? 'Cerca i pezzi' : 'Collegato')}</span></span></>;
         return set ? <Link key={p.pageId} to={`/verifica/${set.id}`}>{content}</Link> : <div key={p.pageId}>{content}</div>;
       })}
     </section>
@@ -76,7 +86,7 @@ export function Me() {
 /** Without a connection the numbers of the others do not arrive: people must know. */
 function Connection() {
   const connected = useConnected();
-  const pending = usePending().length;
+  const pending = useWaiting();
   // Short interruptions repair themselves before anyone notices.
   const lost = useDelayed(!connected, 2000) && !connected;
   if (!lost) return null;

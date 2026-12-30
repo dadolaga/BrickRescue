@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { api, ApiError } from './client';
-import { applyChange, catchUp } from './live';
+import { applyChange, catchUp, logs, type LogName } from './live';
 import { useMe } from './me';
-import type { Change, Claim, Person, PieceRef, SetAction, SetDetails, SetExtras, SetPreviewResponse, SetStatus, SetSummary, Status } from './types';
+import type { Change, Claim, LogEntry, PartList, Person, PieceRef, SetAction, SetDetails, SetExtras, SetPreviewResponse, SetStatus, SetSummary, Status, TrayItem } from './types';
 
 export const useSets = () => useQuery({ queryKey: ['sets'], queryFn: async () => catchUp.sets(await api<SetSummary[]>('GET', '/sets')) });
 
@@ -21,9 +21,22 @@ export function useSet(id: number) {
 }
 
 /** The last things done to a set by everybody, without what has been undone. */
-export const useActions = (setId: number) => useQuery({
+export const useActions = (setId: number | null) => useQuery({
   queryKey: ['actions', setId],
-  queryFn: async () => catchUp.actions(await api<SetAction[]>('GET', `/sets/${setId}/actions`), setId),
+  queryFn: async () => catchUp.actions(await api<SetAction[]>('GET', `/sets/${setId}/actions`), setId!),
+  enabled: setId !== null,
+});
+
+/** The pieces of all the sets to be sorted, with their colors. */
+export const useParts = () => useQuery({ queryKey: ['parts'], queryFn: async () => catchUp.parts(await api<PartList>('GET', '/parts')) });
+
+export const useTray = () => useQuery({ queryKey: ['tray'], queryFn: () => api<TrayItem[]>('GET', '/tray') });
+
+/** The last things done by everybody by sorting, searching or with the tray. */
+export const useLog = (name: LogName, enabled = true) => useQuery({
+  queryKey: ['log', name],
+  queryFn: async () => catchUp.log(await api<LogEntry[]>('GET', `/actions?${logs[name].map((t) => `type=${t}`).join('&')}`), name),
+  enabled,
 });
 
 export const usePeople = () => useQuery({ queryKey: ['people'], queryFn: () => api<Person[]>('GET', '/people') });
@@ -39,8 +52,8 @@ export function useAddPerson() {
 /** They expire on their own, so they are asked again from time to time. */
 export const useClaims = () => useQuery({ queryKey: ['claims'], queryFn: () => api<Claim[]>('GET', '/claims'), refetchInterval: 60_000 });
 
-/** "Lo cerco io", on and off. */
-export function useClaim(setId: number) {
+/** "Lo cerco io", on and off. Without a set, it is the list of all the sets. */
+export function useClaim(setId: number | null) {
   const client = useQueryClient();
   const me = useMe();
   const mine = (c: Claim, piece: PieceRef) => c.personId === me.id && c.setId === setId && c.partNum === piece.partNum && c.colorId === piece.colorId;
@@ -84,7 +97,7 @@ export function useStatus() {
   const wasRunning = useRef(false);
   useEffect(() => {
     if (wasRunning.current && !running) {
-      for (const key of ['sets', 'set', 'preview']) void client.invalidateQueries({ queryKey: [key] });
+      for (const key of ['sets', 'set', 'preview', 'parts', 'tray']) void client.invalidateQueries({ queryKey: [key] });
     }
     wasRunning.current = running;
   }, [running, client]);
@@ -116,7 +129,7 @@ export function useRemoveSet() {
     mutationFn: (id: number) => api<void>('DELETE', `/sets/${id}`),
     onSuccess: (_, id) => {
       client.setQueryData<SetSummary[]>(['sets'], (sets) => sets?.filter((s) => s.id !== id));
-      void client.invalidateQueries({ queryKey: ['sets'] });
+      for (const key of ['sets', 'parts', 'tray']) void client.invalidateQueries({ queryKey: [key] });
     },
   });
 }
@@ -130,7 +143,7 @@ export function useFreeBin() {
 }
 
 const setChange = (set: SetSummary): Change =>
-  ({ revision: set.revision, operationId: null, personId: null, action: null, undoneOperationId: null, removedSetId: null, pieces: [], sets: [set] });
+  ({ revision: set.revision, operationId: null, type: null, personId: null, undoneOperationId: null, removedSetId: null, pieces: [], sets: [set], tray: [], parts: [], actions: [], log: null });
 
 /** Puts what is expected from the server in the list and in the page of a set. */
 function updateSet(client: QueryClient, set: Partial<SetSummary> & { id: number }) {

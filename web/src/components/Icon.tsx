@@ -6,6 +6,8 @@ const paths = {
   close: 'M6 6l12 12M18 6L6 18',
   check: 'M4 12.5l5 5L20 6.5',
   warning: 'M12 4l9 16H3zM12 10v4M12 17v.5',
+  sound: 'M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 010 6M19.5 6.5a8 8 0 010 11',
+  mute: 'M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5',
   brick: 'M3 9h18v11H3zM6 9V5h4v4M14 9V5h4v4',
 };
 

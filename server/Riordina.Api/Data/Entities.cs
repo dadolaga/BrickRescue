@@ -93,7 +93,11 @@ public sealed class Person
     public required string Name { get; set; }
 }
 
-public enum OperationType { Count, Undo }
+/// <summary>
+/// <see cref="Count"/>: checking a set. <see cref="Place"/>: from the hand to the containers. <see cref="Find"/>: into the tray.
+/// <see cref="Store"/>: from the tray to the containers. <see cref="Correct"/>: the tray had another quantity.
+/// </summary>
+public enum OperationType { Count, Undo, Place, Find, Store, Correct }
 
 /// <summary>Something a person did. It is never changed or deleted: to undo it, another one is added.</summary>
 public sealed class Operation

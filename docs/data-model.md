@@ -30,7 +30,18 @@ Imported from Rebrickable.
 - Found pieces are not a column: they are the sum of the movements.
 - From tray to container means two movements in the same operation: −4 `tray`, +4 `bin`.
 - `operation.person_id` is empty for what was counted before phase 3, when people had no name.
-- `operation.type` is `count` or `undo`. New types come with their phases.
+- `operation.type` says what was done. New types come with their phases:
+
+| `type` | Movements |
+|---|---|
+| `count` | One, in a container: checking a set |
+| `place` | One or more, in containers and `extra`: pieces in the hand put away |
+| `find` | One, in or out of the tray |
+| `store` | Out of the tray, and into containers and `extra` |
+| `correct` | One, in or out of the tray, to match what is really there |
+| `undo` | The opposite of another operation |
+
+- `kind` is always `normal` in the tray and in `extra`.
 - No sum may become negative.
 
 ## How a change is saved

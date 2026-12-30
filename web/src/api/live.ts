@@ -3,9 +3,12 @@ import type { QueryClient } from '@tanstack/react-query';
 import { meStore } from './me';
 import { newRequestId } from './requestId';
 import { createStore, useStore } from './store';
-import type { Change, OnlinePerson, PieceRef, SetAction, SetDetails, SetSummary } from './types';
+import type { Change, LogEntry, OnlinePerson, OperationType, PartList, PieceRef, SetAction, SetDetails, SetSummary, TrayItem } from './types';
 
 export const pieceKey = (p: PieceRef) => `${p.kind}/${p.partNum}/${p.colorId}`;
+
+/** Part and color, whatever the piece is used for. */
+export const partKey = (p: { partNum: string; colorId: number }) => `${p.partNum}/${p.colorId}`;
 
 // --- Changes, made here or by others ---
 
@@ -43,13 +46,36 @@ function changeDetails(details: SetDetails, change: Change): SetDetails {
 }
 
 function changeActions(actions: SetAction[], change: Change, setId: number): SetAction[] {
-  const { action } = change;
-  let next = actions.filter((a) => a.id !== change.undoneOperationId);
-  if (action?.setId === setId && !next.some((a) => a.id === action.id)) next = [action, ...next];
-  return next.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 30);
+  const news = change.actions.filter((n) => n.setId === setId && !actions.some((a) => a.id === n.id && pieceKey(a) === pieceKey(n)));
+  return [...news, ...actions.filter((a) => a.id !== change.undoneOperationId)].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 30);
+}
+
+function changeParts(list: PartList, change: Change): PartList {
+  if (change.parts.length === 0) return list;
+  const news = new Map(change.parts.map((p) => [partKey(p), p]));
+  return {
+    ...list,
+    pieces: list.pieces.map((p) => {
+      const now = news.get(partKey(p));
+      return !now || change.revision <= (p.revision ?? list.revision) ? p : { ...p, ...now, revision: change.revision };
+    }),
+  };
+}
+
+/** Each list of last actions, with what it contains. */
+export const logs = { place: ['place'], find: ['find'], tray: ['store', 'correct'] } satisfies Record<string, OperationType[]>;
+export type LogName = keyof typeof logs;
+
+function changeLog(entries: LogEntry[], change: Change, name: LogName): LogEntry[] {
+  const { log } = change;
+  const next = entries.filter((e) => e.id !== change.undoneOperationId);
+  if (!log || !(logs[name] as OperationType[]).includes(log.type) || next.some((e) => e.id === log.id)) return next;
+  return [log, ...next].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 30);
 }
 
 export const catchUp = {
+  parts: (list: PartList) => recent.reduce(changeParts, list),
+  log: (entries: LogEntry[], name: LogName) => recent.reduce((all, change) => changeLog(all, change, name), entries),
   sets: (sets: SetSummary[]) => recent.reduce(changeSets, sets),
   details: (details: SetDetails) => recent.reduce(changeDetails, { ...details, loadedRevision: details.set.revision }),
   actions: (actions: SetAction[], setId: number) => recent.reduce((all, change) => changeActions(all, change, setId), actions),
@@ -64,17 +90,35 @@ export function applyChange(client: QueryClient, change: Change) {
     client.setQueryData<SetDetails>(['set', id], (details) => details && changeDetails(details, change));
     client.setQueryData<SetAction[]>(['actions', id], (actions) => actions && changeActions(actions, change, id));
   }
+  client.setQueryData<PartList>(['parts'], (list) => list && changeParts(list, change));
+  for (const name of Object.keys(logs) as LogName[]) client.setQueryData<LogEntry[]>(['log', name], (entries) => entries && changeLog(entries, change, name));
+  // A set added, removed or built changes what is needed of many pieces.
+  if (!change.operationId && change.parts.length === 0) void client.invalidateQueries({ queryKey: ['parts'] });
+  // The containers of the tray depend on the percentages, so on every count.
+  if (change.tray.length > 0 || client.getQueryData<TrayItem[]>(['tray'])?.length) refreshTray(client);
+}
+
+let trayTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** Many changes in a row ask only once. */
+function refreshTray(client: QueryClient) {
+  trayTimer ??= setTimeout(() => {
+    trayTimer = undefined;
+    void client.invalidateQueries({ queryKey: ['tray'] });
+  }, 100);
 }
 
 // --- Numbers just changed by others, shown on the piece for a few seconds ---
 
 export interface News { personId: number | null; quantity: number }
 const newsStore = createStore<ReadonlyMap<string, News>>(new Map());
-export const newsKey = (setId: number, piece: string) => `${setId}/${piece}`;
+/** Without a set, it is the list of all the sets. */
+export const newsKey = (setId: number | null, piece: string) => `${setId}/${piece}`;
 export const useNews = () => useStore(newsStore);
 
 function showNews(change: Change) {
-  for (const p of change.pieces) {
+  const found = change.type === 'find' ? change.tray.map((t) => ({ ...t, setId: null, kind: 'normal' as const })) : [];
+  for (const p of [...change.pieces, ...found]) {
     const key = newsKey(p.setId, pieceKey(p));
     // Quick taps on the same piece add up.
     const before = newsStore.get().get(key);
@@ -87,6 +131,15 @@ function showNews(change: Change) {
       newsStore.set(next);
     }, 4000);
   }
+}
+
+type ChangeListener = (change: Change) => void;
+const listeners = new Set<ChangeListener>();
+
+/** Called for what the other devices do. */
+export function onOthersChange(listener: ChangeListener) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
 }
 
 // --- Connection ---
@@ -123,7 +176,10 @@ function tellHere() {
 
 export function startLive(client: QueryClient) {
   hub.on('SetUpdated', (change: Change) => {
-    if (change.operationId && !myRequests.has(change.operationId) && !applied.has(change.operationId)) showNews(change);
+    if (change.operationId && !myRequests.has(change.operationId) && !applied.has(change.operationId)) {
+      showNews(change);
+      for (const listener of listeners) listener(change);
+    }
     applyChange(client, change);
   });
   hub.on('ClaimsChanged', () => void client.invalidateQueries({ queryKey: ['claims'] }));
@@ -138,7 +194,7 @@ export function startLive(client: QueryClient) {
     tellHere();
     // What happened while disconnected is unknown: load everything again.
     recent = [];
-    for (const key of ['sets', 'set', 'actions', 'claims', 'people']) void client.invalidateQueries({ queryKey: [key] });
+    for (const key of ['sets', 'set', 'actions', 'claims', 'people', 'parts', 'tray', 'log']) void client.invalidateQueries({ queryKey: [key] });
   };
   hub.onreconnecting(() => { connectedStore.set(false); onlineStore.set([]); });
   hub.onreconnected(connected);

@@ -7,7 +7,7 @@ export const opensDialog = { dialog: true };
 
 /** The page under a window: /set/3/modifica is above the list, /verifica/3/modifica above that set. */
 export const pageBelow = (pathname: string) =>
-  pathname.startsWith('/set') ? '/set' : pathname.replace(/\/[^/]+$/, '');
+  pathname.startsWith('/set') ? '/set' : pathname.startsWith('/vassoio') ? '/vassoio' : pathname.replace(/\/[^/]+$/, '');
 
 /**
  * Window above the page. It has its own address: the back button closes it, as people expect on the phone.
@@ -52,6 +52,6 @@ export const DialogButtons = ({ start, children }: { start?: ReactNode; children
   <footer className="dialog-buttons">{start}<div>{children}</div></footer>
 );
 
-export const CloseButton = ({ children, autoFocus }: { children: ReactNode; autoFocus?: boolean }) => (
-  <button type="button" className="button" data-autofocus={autoFocus || undefined} onClick={(e) => e.currentTarget.closest('dialog')?.close()}>{children}</button>
+export const CloseButton = ({ children, autoFocus, primary }: { children: ReactNode; autoFocus?: boolean; primary?: boolean }) => (
+  <button type="button" className={primary ? 'button primary' : 'button'} data-autofocus={autoFocus || undefined} onClick={(e) => e.currentTarget.closest('dialog')?.close()}>{children}</button>
 );

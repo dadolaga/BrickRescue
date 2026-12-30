@@ -84,14 +84,14 @@ Mockup names below are the titles of the frames in the mockups.
 
 **Goal:** start from the piece in hand and know where to put it. Phone and tablet only.
 
-- [ ] Assignment rule in `Riordina.Domain`, as a pure function
-- [ ] Single list of pieces, most needed first, chosen by bag color
-- [ ] Similar colors side by side, chosen with one tap
-- [ ] Filters by category, size, name and code. The size comes from the piece name
-- [ ] "Dove metterlo" with a very large container number
-- [ ] Several identical pieces at once, split between containers
-- [ ] Spares, minifigures and "In più"
-- [ ] Tablet layout
+- [x] Assignment rule in `Riordina.Domain`, as a pure function
+- [x] Single list of pieces, most needed first, chosen by bag color
+- [x] Similar colors side by side, chosen with one tap
+- [x] Filters by category, size, name and code. The size comes from the piece name
+- [x] "Dove metterlo" with a very large container number
+- [x] Several identical pieces at once, split between containers
+- [x] Spares, minifigures and "In più"
+- [x] Tablet layout
 
 **Mockups:** Smista, Filtri, Dove metterlo, Pezzo di scorta, Pezzo di minifigure, Tablet: smista.
 **Not included:** tray, photos.
@@ -100,14 +100,14 @@ Mockup names below are the titles of the frames in the mockups.
 
 **Goal:** one person finds pieces on the PC, another puts them away from the phone.
 
-- [ ] PC: "Cerca i pezzi" for all sets, with the same piece card as the set check
-- [ ] Pieces in the tray immediately removed from the ones to find
-- [ ] "Lo cerco io" on the list of all sets
-- [ ] Tray: list with new pieces at the bottom, containers on tap, "Messi via" and undo
-- [ ] Tray: second view by container, and PC version
-- [ ] Tray correction
-- [ ] New pieces notice with sound, and number of pieces in the menu
-- [ ] Tray updated in real time on all devices
+- [x] PC: "Cerca i pezzi" for all sets, with the same piece card as the set check
+- [x] Pieces in the tray immediately removed from the ones to find
+- [x] "Lo cerco io" on the list of all sets
+- [x] Tray: list with new pieces at the bottom, containers on tap, "Messi via" and undo
+- [x] Tray: second view by container, and PC version
+- [x] Tray correction
+- [x] New pieces notice with sound, and number of pieces in the menu
+- [x] Tray updated in real time on all devices
 
 **Mockups:** PC: cerca i pezzi, PC: vassoio, Avviso nuovi pezzi, Vassoio, Correggi il vassoio.
 **Not included:** photos, export.

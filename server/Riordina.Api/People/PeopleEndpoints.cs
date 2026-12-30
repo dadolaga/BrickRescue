@@ -8,7 +8,8 @@ public sealed record AddPersonRequest(string? Name);
 
 public sealed record PersonDto(int Id, string Name);
 
-public sealed record ClaimRequest(int PersonId, int SetId, string? PartNum, int ColorId);
+/// <param name="SetId">Empty when the piece is looked for in all the sets.</param>
+public sealed record ClaimRequest(int PersonId, int? SetId, string? PartNum, int ColorId);
 
 public sealed record ClaimDto(int Id, int PersonId, int? SetId, string PartNum, int ColorId);
 
@@ -53,13 +54,13 @@ public static class PeopleEndpoints
             await using var transaction = await db.Database.BeginTransactionAsync(cancel);
             await db.LockChangesAsync(cancel);
             if (!await db.People.AnyAsync(p => p.Id == request.PersonId, cancel)) return Errors.NotFound("person_not_found");
-            var setNum = await db.OwnedSets.Where(s => s.Id == request.SetId && s.RemovedAt == null).Select(s => s.SetNum).SingleOrDefaultAsync(cancel);
-            if (setNum is null) return Errors.NotFound("set_not_found");
-            if (!await db.SetParts.AnyAsync(p => p.SetNum == setNum && p.PartNum == partNum && p.ColorId == request.ColorId, cancel))
+            var sets = db.OwnedSets.Where(s => s.RemovedAt == null && (request.SetId == null ? s.Status == SetStatus.ToSort : s.Id == request.SetId));
+            if (request.SetId is not null && !await sets.AnyAsync(cancel)) return Errors.NotFound("set_not_found");
+            if (!await db.SetParts.AnyAsync(p => sets.Any(s => s.SetNum == p.SetNum) && p.PartNum == partNum && p.ColorId == request.ColorId, cancel))
                 return Errors.NotFound("piece_not_found");
 
             await db.SearchClaims.Where(c => c.ExpiresAt <= DateTime.UtcNow).ExecuteDeleteAsync(cancel);
-            // Only one person at a time looks for a piece of a set.
+            // Only one person at a time looks for a piece of a set, or of the list of all the sets.
             if (presence.IsHeldByOther(request.PersonId, request.SetId, partNum, request.ColorId)
                 || await db.SearchClaims.AnyAsync(c => c.PersonId != request.PersonId && c.OwnedSetId == request.SetId
                     && c.PartNum == partNum && c.ColorId == request.ColorId, cancel))
