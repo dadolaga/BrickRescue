@@ -63,7 +63,7 @@ function changeParts(list: PartList, change: Change): PartList {
 }
 
 /** Each list of last actions, with what it contains. */
-export const logs = { place: ['place'], find: ['find'], tray: ['store', 'correct'] } satisfies Record<string, OperationType[]>;
+export const logs = { place: ['place'], find: ['find'], tray: ['store', 'correct'], transfer: ['transfer'] } satisfies Record<string, OperationType[]>;
 export type LogName = keyof typeof logs;
 
 function changeLog(entries: LogEntry[], change: Change, name: LogName): LogEntry[] {
@@ -94,17 +94,21 @@ export function applyChange(client: QueryClient, change: Change) {
   for (const name of Object.keys(logs) as LogName[]) client.setQueryData<LogEntry[]>(['log', name], (entries) => entries && changeLog(entries, change, name));
   // A set added, removed or built changes what is needed of many pieces.
   if (!change.operationId && change.parts.length === 0) void client.invalidateQueries({ queryKey: ['parts'] });
+  if (!change.operationId) for (const set of change.sets) void client.invalidateQueries({ queryKey: ['set', set.id] });
   // Where the tray pieces go depends on the percentages, so on every count.
-  if (change.tray.length > 0 || client.getQueryData<TrayItem[]>(['tray'])?.length) refreshTray(client);
+  if (change.tray.length > 0 || client.getQueryData<TrayItem[]>(['tray'])?.length) refreshSoon(client, 'tray');
+  refreshSoon(client, 'missing');
 }
 
-let trayTimer: ReturnType<typeof setTimeout> | undefined;
+const waiting = new Set<string>();
 
 /** Many changes in a row ask only once. */
-function refreshTray(client: QueryClient) {
-  trayTimer ??= setTimeout(() => {
-    trayTimer = undefined;
-    void client.invalidateQueries({ queryKey: ['tray'] });
+function refreshSoon(client: QueryClient, key: 'tray' | 'missing') {
+  if (waiting.has(key)) return;
+  waiting.add(key);
+  setTimeout(() => {
+    waiting.delete(key);
+    void client.invalidateQueries({ queryKey: [key] });
   }, 100);
 }
 
@@ -194,7 +198,7 @@ export function startLive(client: QueryClient) {
     tellHere();
     // What happened while disconnected is unknown: load everything again.
     recent = [];
-    for (const key of ['sets', 'set', 'actions', 'claims', 'people', 'parts', 'tray', 'log']) void client.invalidateQueries({ queryKey: [key] });
+    for (const key of ['sets', 'set', 'actions', 'claims', 'people', 'parts', 'tray', 'log', 'missing']) void client.invalidateQueries({ queryKey: [key] });
   };
   hub.onreconnecting(() => { connectedStore.set(false); onlineStore.set([]); });
   hub.onreconnected(connected);

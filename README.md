@@ -30,7 +30,7 @@ The user interface is in Italian.
 
 ## Status
 
-The app runs: several people at once can add sets, count their pieces, look for the missing ones, recognize a piece from a photo and put it with its set. The list of the missing pieces to buy comes next.
+The app runs: several people at once can add sets, count their pieces, look for the missing ones, recognize a piece from a photo and put it with its set, and list the missing pieces, ready to be bought.
 
 ## Documentation
 

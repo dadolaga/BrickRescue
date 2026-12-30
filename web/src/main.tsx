@@ -12,6 +12,7 @@ import { ChoosePage } from './features/check/ChoosePage';
 import { AddSetDialog } from './features/sets/AddSetDialog';
 import { RemoveSetDialog } from './features/sets/RemoveSetDialog';
 import { EditSetDialog } from './features/sets/EditSetDialog';
+import { MissingPage } from './features/missing/MissingPage';
 import { PhotoPage } from './features/photo/PhotoPage';
 import { WhoPage } from './features/people/WhoPage';
 import { SearchPage } from './features/search/SearchPage';
@@ -69,6 +70,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/vassoio" element={<TrayPage />}>
               <Route path="correggi/:partNum/:colorId" element={<CorrectDialog />} />
             </Route>
+            <Route path="/mancanti" element={<MissingPage />} />
             <Route path="/stato" element={<StatusPage />} />
             <Route path="*" element={<Navigate to="/set" replace />} />
           </Route>

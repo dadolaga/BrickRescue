@@ -131,12 +131,12 @@ Mockup names below are the titles of the frames in the mockups.
 
 **Goal:** complete the sets.
 
-- [ ] Missing pieces of one set or all
-- [ ] XML export for BrickLink and CSV export
-- [ ] List of pieces without a BrickLink code, to be searched by hand
-- [ ] For each missing piece, which other sets have it, or whether it is in "In più"
-- [ ] Move from a set to be sorted or from "In più", with a warning that the source set will stay incomplete
-- [ ] For a built set, information only. To take its pieces, first mark it as to be sorted
+- [x] Missing pieces of one set or all
+- [x] XML export for BrickLink and CSV export
+- [x] List of pieces without a BrickLink code, to be searched by hand
+- [x] For each missing piece, which other sets have it, or whether it is in "In più"
+- [x] Move from a set to be sorted or from "In più", with a warning that the source set will stay incomplete
+- [x] For a built set, information only. To take its pieces, first mark it as to be sorted
 
 **Mockups:** Pezzi mancanti, PC: pezzi mancanti.
 **Not included:** prices and automatic purchases.

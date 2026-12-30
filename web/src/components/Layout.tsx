@@ -17,6 +17,7 @@ const sections: { to: string; label: string; phone?: string; only?: 'pc-only' | 
   { to: '/cerca', label: 'Cerca i pezzi', only: 'pc-only' },
   { to: '/smista', label: 'Smista', phone: 'Smista', only: 'touch-only' },
   { to: '/vassoio', label: 'Vassoio', phone: 'Vassoio' },
+  { to: '/mancanti', label: 'Mancanti', phone: 'Mancanti' },
   { to: '/stato', label: 'Stato del server', only: 'pc-only' },
 ];
 

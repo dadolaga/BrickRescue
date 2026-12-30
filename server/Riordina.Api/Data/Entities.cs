@@ -96,8 +96,9 @@ public sealed class Person
 /// <summary>
 /// <see cref="Count"/>: checking a set. <see cref="Place"/>: from the hand to the containers. <see cref="Find"/>: into the tray.
 /// <see cref="Store"/>: from the tray to the containers. <see cref="Correct"/>: the tray had another quantity.
+/// <see cref="Transfer"/>: from a container, or "In più", to a set. <see cref="Dismantle"/>: a built set taken apart.
 /// </summary>
-public enum OperationType { Count, Undo, Place, Find, Store, Correct }
+public enum OperationType { Count, Undo, Place, Find, Store, Correct, Transfer, Dismantle }
 
 /// <summary>Something a person did. It is never changed or deleted: to undo it, another one is added.</summary>
 public sealed class Operation

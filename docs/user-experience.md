@@ -132,6 +132,17 @@ The camera button next to the search opens "Fotografa il pezzo". "Scatta" opens 
 
 "Stato del server" says whether the service answers.
 
+## Missing pieces
+
+"Mancanti" lists what to buy, for one set or for "Tutti i set", starting from the pieces missing in the largest number.
+
+- "Scarica per BrickLink" downloads the list for BrickLink, split in several files if needed. "Scarica il CSV" downloads the same list to be read.
+- Pieces without a BrickLink code are at the bottom, under "Da cercare a mano".
+- Each piece says where else it is. "Sposta" moves it, and says if the source set stays incomplete. With all the sets on screen it moves to the set the assignment rule would choose, named on the button.
+- A built set has "Smontalo": it becomes a set to be sorted with its pieces inside. "Modifica" still makes it a set to be sorted as before, with only what had been counted.
+- "Annulla l'ultimo spostamento" undoes the last move of that person.
+- With the mouse it is a table, on phone and tablet each piece is a card. On the phone the download buttons stay at the bottom.
+
 ## Where to put a piece
 
 "Dove metterlo" shows the picture of the set as large as possible, with its name and number. When the pieces are split, it shows each set with its quantity.

@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 import { api, ApiError } from './client';
 import { applyChange, catchUp, logs, type LogName } from './live';
 import { useMe } from './me';
-import type { Change, Claim, LogEntry, PartList, Person, PieceRef, SetAction, SetDetails, SetExtras, SetPreviewResponse, SetStatus, SetSummary, Status, TrayItem } from './types';
+import type { Change, Claim, LogEntry, MissingList, PartList, Person, PieceRef, SetAction, SetDetails, SetExtras, SetPreviewResponse, SetStatus, SetSummary, Status, TrayItem } from './types';
 
 export const useSets = () => useQuery({ queryKey: ['sets'], queryFn: async () => catchUp.sets(await api<SetSummary[]>('GET', '/sets')) });
 
@@ -37,6 +37,12 @@ export const useLog = (name: LogName, enabled = true) => useQuery({
   queryKey: ['log', name],
   queryFn: async () => catchUp.log(await api<LogEntry[]>('GET', `/actions?${logs[name].map((t) => `type=${t}`).join('&')}`), name),
   enabled,
+});
+
+/** The missing pieces of one set, or of all those to be sorted. */
+export const useMissing = (setId: number | null) => useQuery({
+  queryKey: ['missing', setId],
+  queryFn: () => api<MissingList>('GET', `/missing${setId === null ? '' : `?setId=${setId}`}`),
 });
 
 export const usePeople = () => useQuery({ queryKey: ['people'], queryFn: () => api<Person[]>('GET', '/people') });
@@ -97,7 +103,7 @@ export function useStatus() {
   const wasRunning = useRef(false);
   useEffect(() => {
     if (wasRunning.current && !running) {
-      for (const key of ['sets', 'set', 'preview', 'parts', 'tray']) void client.invalidateQueries({ queryKey: [key] });
+      for (const key of ['sets', 'set', 'preview', 'parts', 'tray', 'missing']) void client.invalidateQueries({ queryKey: [key] });
     }
     wasRunning.current = running;
   }, [running, client]);
@@ -137,7 +143,7 @@ export function useRemoveSet() {
     mutationFn: (id: number) => api<void>('DELETE', `/sets/${id}`),
     onSuccess: (_, id) => {
       client.setQueryData<SetSummary[]>(['sets'], (sets) => sets?.filter((s) => s.id !== id));
-      for (const key of ['sets', 'parts', 'tray']) void client.invalidateQueries({ queryKey: [key] });
+      for (const key of ['sets', 'parts', 'tray', 'missing']) void client.invalidateQueries({ queryKey: [key] });
     },
   });
 }

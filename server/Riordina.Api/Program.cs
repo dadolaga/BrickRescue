@@ -6,6 +6,7 @@ using Riordina.Api.Catalog;
 using Riordina.Api.Counting;
 using Riordina.Api.Data;
 using Riordina.Api.Live;
+using Riordina.Api.Missing;
 using Riordina.Api.People;
 using Riordina.Api.Photos;
 using Riordina.Api.Sets;
@@ -56,6 +57,7 @@ api.MapSorting();
 api.MapTray();
 api.MapPeople();
 api.MapPhotos();
+api.MapMissing();
 api.MapFallback(() => Errors.NotFound("not_found"));
 app.MapHub<SortingHub>("/hubs/sorting");
 

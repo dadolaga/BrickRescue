@@ -76,6 +76,14 @@ A piece that is in no set to be sorted goes to "In più" without being recorded.
 - It adds the opposite movements. History is never deleted.
 - If the pieces have moved in the meantime, for example from the tray to a container, the app says so and does not undo.
 
+## Missing pieces
+
+- The list has what the sets to be sorted still miss, without the pieces in the tray: those are not to be bought. For one set, the tray pieces taken away are the ones the assignment rule gives to it.
+- A piece without a BrickLink code, for the part or for the color, is listed apart and is not in the file.
+- A piece can be elsewhere in "In più", in the container of another set, or in a built set.
+- Pieces can be moved from "In più" or from a set to be sorted to a set that misses them. The spares of the source leave first, because they do not change its percentage.
+- A built set gives no pieces. From the list it can be taken apart: it becomes a set to be sorted with all its normal and minifigure pieces in the container. Its spares are not counted, because they may be anywhere.
+
 ## Adding, building and removing a set
 
 - The same set can be owned in several copies, each with its own container. After the set number the app says which one it is, for example "7642, copia 2". Copies are numbered in the order they were added, so when one is removed the later ones move down by one.

@@ -39,6 +39,8 @@ Imported from Rebrickable.
 | `find` | One, in or out of the tray |
 | `store` | Out of the tray, and into containers and `extra` |
 | `correct` | One, in or out of the tray, to match what is really there |
+| `transfer` | Out of a container or `extra`, and into the container of another set |
+| `dismantle` | Into the container of a set just taken apart, everything that was not there. Not offered to undo |
 | `undo` | The opposite of another operation |
 
 - `kind` is always `normal` in the tray and in `extra`.

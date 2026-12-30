@@ -27,9 +27,10 @@ All endpoints are under `/api` and use JSON. Every change to pieces includes `re
 | 4B | POST | `/tray/corrections` | Quantity really seen in the tray |
 | 5 | POST | `/recognitions` | Photo, returns the proposals. Nothing is saved |
 | 5 | GET | `/recognitions/status` | Whether Brickognize answers: `available`. Separate from `/status`, because it goes out to the internet |
-| 6 | GET | `/missing` | Missing pieces of one set or all, and where else they are |
-| 6 | GET | `/missing/export?format=xml` or `csv` | File to download |
-| 6 | POST | `/transfers` | Move a piece from a set, or from "In più", to another set |
+| 6 | GET | `/missing?setId=` | Missing pieces of one set, or of all without `setId`, and where else they are |
+| 6 | GET | `/missing/export?setId=&file=` | BrickLink XML to download. `bricklinkFiles` of `/missing` says how many files there are. The CSV is made by the web app |
+| 6 | POST | `/transfers` | Move pieces from a set, or from "In più" without `fromSetId`, to the set `toSetId` |
+| 6 | POST | `/sets/{id}/dismantle` | Take a built set apart: it becomes a set to be sorted with all its pieces |
 
 ## Example
 
@@ -95,6 +96,12 @@ The photo is the body of `POST /api/recognitions`, a JPEG of at most 5 MB with `
 ```
 
 The pieces used by the sets to be sorted come first, then the order is the one of the recognizer. `unknown` has the codes with no piece in the catalog.
+
+Three pieces from the container of set 4 to set 7, `POST /api/transfers`. It answers as the other changes:
+
+```json
+{ "requestId": "[UUID]", "personId": 1, "partNum": "3001", "colorId": 4, "fromSetId": 4, "toSetId": 7, "quantity": 3 }
+```
 
 ## Responses
 

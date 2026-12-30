@@ -46,8 +46,8 @@ export interface Change {
   log: LogEntry | null;
 }
 
-/** `place`: from the hand to the containers. `find`: into the tray. `store`: from the tray to the containers. `correct`: the tray had another quantity. */
-export type OperationType = 'count' | 'undo' | 'place' | 'find' | 'store' | 'correct';
+/** `place`: from the hand to the containers. `find`: into the tray. `store`: from the tray to the containers. `correct`: the tray had another quantity. `transfer`: from a container, or "In più", to a set. `dismantle`: a built set taken apart. */
+export type OperationType = 'count' | 'undo' | 'place' | 'find' | 'store' | 'correct' | 'transfer' | 'dismantle';
 
 /** A piece across all the sets to be sorted. */
 export interface PartState {
@@ -181,6 +181,29 @@ export interface Recognition {
   proposals: { variants: ProposedPart[] }[];
   unknown: { code: string; name: string; imageUrl: string | null }[];
 }
+
+export interface MissingSet { setId: number; missing: number }
+
+/** Where else a piece is. Without a set it is "In più". A built set must be taken apart first. */
+export interface MissingSource { setId: number | null; built: boolean; normal: number; spare: number; minifig: number }
+
+export interface MissingPiece {
+  partNum: string;
+  name: string;
+  colorId: number;
+  colorName: string;
+  imageUrl: string | null;
+  /** Empty when there is no BrickLink code. */
+  bricklinkId: string | null;
+  /** Normal pieces to get, without those in the tray. */
+  missing: number;
+  tray: number;
+  /** The sets that need it, the first to get it first. */
+  targets: MissingSet[];
+  sources: MissingSource[];
+}
+
+export interface MissingList { sets: MissingSet[]; pieces: MissingPiece[]; tray: number; bricklinkFiles: number }
 
 export interface ImportState {
   running: boolean;

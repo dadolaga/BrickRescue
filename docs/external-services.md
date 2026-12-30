@@ -30,6 +30,7 @@ One `ITEM` for each piece and color:
 ```
 
 - Files can be up to 204,800 bytes. The app splits larger lists.
+- Checked on 2026-12-30 on the BrickLink help page, which says it is under construction. The file must not start with an XML declaration. The size limit is written for other file types, the app keeps it anyway.
 - When the same list is uploaded twice, BrickLink adds up the quantities.
 
 ## Phase 0 results

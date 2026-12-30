@@ -65,7 +65,8 @@ public static class CountEndpoints
             await db.Movements
                 .Where(m => m.OwnedSetId == id)
                 .Join(db.Operations, m => m.OperationId, o => o.Id, (m, o) => new { m, o })
-                .Where(x => x.o.Type != OperationType.Undo && !db.Operations.Any(u => u.UndoesOperationId == x.o.Id))
+                // Taking a set apart moves all its pieces: it is not something to undo one tap later.
+                .Where(x => x.o.Type != OperationType.Undo && x.o.Type != OperationType.Dismantle && !db.Operations.Any(u => u.UndoesOperationId == x.o.Id))
                 .OrderByDescending(x => x.m.Id).Take(LastActions)
                 .Select(x => new SetAction(x.o.Id, id, x.o.PersonId, x.m.PartNum, x.m.ColorId, x.m.Kind, x.m.Quantity, x.o.CreatedAt))
                 .ToListAsync(cancel));

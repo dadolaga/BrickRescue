@@ -49,3 +49,7 @@
 | 2026-12-30 | The browser makes the photo smaller and draws it again, which removes the hidden data. The server removes them once more before sending, and does not save the photo |
 | 2026-12-30 | The other versions of a recognized piece are proposed too when a set needs one of them, because a photo cannot tell them apart. Versions are codes that differ only in the final letter |
 | 2026-12-30 | From a photo the color comes from the bag and is shown above the pieces: one tap confirms piece and color |
+| 2026-12-30 | Chosen by Davide: a built set is taken apart from "Mancanti", and then has all its pieces inside. Changing the status from "Modifica" stays as before |
+| 2026-12-30 | Chosen by Davide: pieces in the tray are not in the missing list nor in the BrickLink file |
+| 2026-12-30 | "Sposta" moves as many as possible at once. To move fewer, undo and count by hand |
+| 2026-12-30 | The CSV is made by the web app, so that colors are in Italian as on screen. It uses semicolons, for Excel in Italian |
