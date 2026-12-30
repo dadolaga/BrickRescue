@@ -28,6 +28,10 @@ The app runs on a home server and opens in the browser of a phone, a tablet or a
 
 The user interface is in Italian.
 
+## How to install it
+
+Follow [the installation steps](docs/architecture.md#running-the-app).
+
 ## Status
 
 The app runs: several people at once can add sets, count their pieces, look for the missing ones, recognize a piece from a photo and put it with its set, and list the missing pieces, ready to be bought.
@@ -39,7 +43,7 @@ The app runs: several people at once can add sets, count their pieces, look for 
 | [Requirements](docs/requirements.md) | Scope, use cases and what is left out |
 | [Domain rules](docs/domain-rules.md) | How pieces are counted and assigned to sets |
 | [User experience](docs/user-experience.md) | Screens, interaction rules and language |
-| [Architecture](docs/architecture.md) | Technologies, repository layout and configuration |
+| [Architecture](docs/architecture.md) | Installation, technologies, repository layout and configuration |
 | [Data model](docs/data-model.md) | Tables, catalog import and how changes are saved |
 | [API](docs/api.md) | Endpoints, errors and real-time events |
 | [External services](docs/external-services.md) | Rebrickable, Brickognize and BrickLink |
