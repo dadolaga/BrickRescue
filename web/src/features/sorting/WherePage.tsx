@@ -4,7 +4,7 @@ import { Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { api, ApiError, errorMessage } from '../../api/client';
 import { sendChange } from '../../api/outbox';
 import { useParts, useSets } from '../../api/queries';
-import type { Part, PlaceTaken, Suggestion } from '../../api/types';
+import type { Part, PlaceTaken, ProposedPart, Suggestion } from '../../api/types';
 import { useDestinations, withChoice, type Destination } from '../../components/destinations';
 import { Icon } from '../../components/Icon';
 import { useNames } from '../../components/people';
@@ -16,22 +16,42 @@ import { clearSearch } from './filters';
 
 const max = 999;
 
+/** `back`: steps back to the list, none when the page was opened by its address. From a photo there may be a piece that no set uses. */
+export interface WhereState { back?: number; photo?: ProposedPart }
+
+/** Goes back to the list as the back button of the phone does. */
+export function useBackToList() {
+  const navigate = useNavigate();
+  const back = (useLocation().state as WhereState | null)?.back;
+  return () => void (back ? navigate(-back) : navigate('/smista', { replace: true }));
+}
+
 /** "Dove metterlo". */
 export function WherePage() {
   const { partNum, colorId } = useParams();
   const parts = useParts();
-  const part = parts.data?.pieces.find((p) => p.partNum === partNum && p.colorId === Number(colorId));
+  const photo = (useLocation().state as WhereState | null)?.photo;
+  const color = parts.data?.colors.find((c) => c.id === Number(colorId));
+  const known = parts.data?.pieces.find((p) => p.partNum === partNum && p.colorId === Number(colorId));
+  const part: Part | undefined = known ?? (photo && color && { ...photo, category: '', colorId: color.id, missing: 0, spares: 0, minifigs: 0, tray: 0 });
   if (parts.isPending) return <Loading />;
-  if (!part) return <Navigate to="/smista" replace />;
-  return <Where key={`${partNum}/${colorId}`} part={part} color={parts.data!.colors.find((c) => c.id === part.colorId)!.name} />;
+  if (!part || !color) return <Navigate to="/smista" replace />;
+  return <Where key={`${partNum}/${colorId}`} part={part} color={color.name} unused={!known} />;
 }
 
-function Where({ part, color }: { part: Part; color: string }) {
+/** `unused`: no set has it, so it goes to "In più" and there is nothing to record. */
+function Where({ part, color, unused }: { part: Part; color: string; unused: boolean }) {
   const client = useQueryClient();
   const navigate = useNavigate();
-  const fromList = (useLocation().state as { fromList?: boolean } | null)?.fromList;
-  /** As the back button of the phone does. */
-  const close = () => void (fromList ? navigate(-1) : navigate('/smista', { replace: true }));
+  const photo = (useLocation().state as WhereState | null)?.photo;
+  const toList = useBackToList();
+  /** From a photo, back to the proposals. */
+  const close = () => (photo ? void navigate(-1) : toList());
+  /** Ready for the next piece. */
+  const finish = () => {
+    clearSearch();
+    toList();
+  };
   const nameOf = useNames();
   const sets = useSets().data;
   const code = useSetCode();
@@ -61,12 +81,12 @@ function Where({ part, color }: { part: Part; color: string }) {
 
   const save = async (setId: number | null = null) => {
     if (!where || !ready) return;
+    if (unused) return finish();
     setBusy(true);
     setProblem(null);
     try {
       await sendChange(client, '/placements', { partNum: part.partNum, colorId: part.colorId, allocations: withChoice(where, setId) });
-      clearSearch();
-      close();
+      finish();
     } catch (error) {
       if (error instanceof ApiError && error.code === 'slot_taken') {
         const news = error.body as PlaceTaken;

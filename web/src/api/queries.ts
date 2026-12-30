@@ -104,6 +104,14 @@ export function useStatus() {
   return query;
 }
 
+/** Asked only by the page that shows it: it goes out to the service every time. */
+export const useRecognitionStatus = () => useQuery({
+  queryKey: ['recognition-status'],
+  queryFn: () => api<{ available: boolean }>('GET', '/recognitions/status'),
+  staleTime: 30_000,
+  refetchInterval: 60_000,
+});
+
 export function useStartImport() {
   const client = useQueryClient();
   return useMutation({

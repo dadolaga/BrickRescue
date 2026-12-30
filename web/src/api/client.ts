@@ -7,12 +7,13 @@ export class ApiError extends Error {
 
 export async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
   let response: Response;
-  const text = body === undefined ? undefined : JSON.stringify(body);
+  const photo = body instanceof Blob ? body : null;
+  const text = body === undefined || photo ? undefined : JSON.stringify(body);
   try {
     response = await fetch(`/api${path}`, {
       method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: text,
+      headers: body === undefined ? undefined : { 'Content-Type': photo?.type ?? 'application/json' },
+      body: photo ?? text,
       // A change made while closing the page must still arrive. Browsers allow it only for small requests.
       keepalive: text !== undefined && text.length < 10_000,
       // When the Wi-Fi drops, a request can stay open for minutes.
@@ -41,6 +42,7 @@ const messages: Record<string, string> = {
   piece_taken: 'Questo pezzo lo sta già cercando qualcun altro.',
   already_undone: 'Questa azione è già stata annullata.',
   set_built: 'Il set risulta montato, quindi non riceve pezzi.',
+  invalid_photo: 'Questa foto non si può leggere. Scattane un’altra.',
   import_running: 'Il catalogo si sta già aggiornando.',
 };
 

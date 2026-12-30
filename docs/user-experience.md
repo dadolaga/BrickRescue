@@ -117,6 +117,21 @@ On PC, "Verifica un set" opens with a field for the number or name. If the set i
 - "Annulla l'ultimo" undoes the last piece put away by that person.
 - On the phone the list and the set take turns on the screen. On the tablet they are side by side, with the last pieces put away by everybody.
 
+## Photo of a piece
+
+The camera button next to the search opens "Fotografa il pezzo". "Scatta" opens the camera of the device.
+
+- "Qual è il tuo?" shows the photo, the color and the possible pieces. The color of the bag is already selected, and it can be changed there. Tapping a piece confirms both piece and color, and opens "Dove metterlo".
+- Each piece says how many are to be found in that color, or "non in questo colore", or "non è nei tuoi set". The order does not change with the color.
+- Almost identical versions are side by side, with a warning to look at the difference.
+- A code that is not in the catalog is shown as not recognized and cannot be chosen.
+- "Non è lui" goes back to the proposals. After "Messo via" the list comes back, ready for the next piece.
+- "Nessuno di questi, cerco a mano" opens the filters.
+- When the service does not answer, the main button is "Cerca con i filtri". "Riprova la foto" is below it.
+- On the tablet all this happens beside the list.
+
+"Stato del server" says whether the service answers.
+
 ## Where to put a piece
 
 "Dove metterlo" shows the picture of the set as large as possible, with its name and number. When the pieces are split, it shows each set with its quantity.

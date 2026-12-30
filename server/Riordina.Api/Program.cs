@@ -7,6 +7,7 @@ using Riordina.Api.Counting;
 using Riordina.Api.Data;
 using Riordina.Api.Live;
 using Riordina.Api.People;
+using Riordina.Api.Photos;
 using Riordina.Api.Sets;
 using Riordina.Api.Sorting;
 
@@ -18,6 +19,12 @@ builder.Services.AddHttpClient<RebrickableFiles>(http =>
 {
     http.BaseAddress = new Uri("https://cdn.rebrickable.com/media/downloads/");
     http.Timeout = TimeSpan.FromMinutes(5);
+    http.DefaultRequestHeaders.UserAgent.ParseAdd("riordina/1.0");
+});
+builder.Services.AddHttpClient<IPieceRecognizer, Brickognize>(http =>
+{
+    http.BaseAddress = new Uri(builder.Configuration["Brickognize:Url"] ?? "https://api.brickognize.com/");
+    http.Timeout = TimeSpan.FromSeconds(10);
     http.DefaultRequestHeaders.UserAgent.ParseAdd("riordina/1.0");
 });
 var enumsAsText = new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower, allowIntegerValues: false);
@@ -48,6 +55,7 @@ api.MapCounting();
 api.MapSorting();
 api.MapTray();
 api.MapPeople();
+api.MapPhotos();
 api.MapFallback(() => Errors.NotFound("not_found"));
 app.MapHub<SortingHub>("/hubs/sorting");
 

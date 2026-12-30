@@ -7,7 +7,7 @@ All endpoints are under `/api` and use JSON. Every change to pieces includes `re
 | Phase | Method | Path | Purpose |
 |---|---|---|---|
 | 1 | POST | `/catalog/import` | Start the import in the background. Its progress is in `/status` |
-| 1 | GET | `/status` | State of the database, the catalog and, from phase 5, Brickognize |
+| 1 | GET | `/status` | State of the database and the catalog |
 | 1 | GET | `/catalog/sets/{number}` | Preview. `60320` looks up `60320-1` and the other variants |
 | 1 | GET, POST | `/sets` | List my sets; add a set |
 | 1 | GET, PATCH, DELETE | `/sets/{id}` | Details; status and checkboxes; remove the set |
@@ -25,7 +25,8 @@ All endpoints are under `/api` and use JSON. Every change to pieces includes `re
 | 4B | POST | `/tray/items` | Put pieces in the tray or take them out: `delta` or `all: true` |
 | 4B | POST | `/tray/placements` | From the tray to one or more sets. `items` has one or more pieces, each with its `allocations` |
 | 4B | POST | `/tray/corrections` | Quantity really seen in the tray |
-| 5 | POST | `/recognitions` | Photo, returns the proposals |
+| 5 | POST | `/recognitions` | Photo, returns the proposals. Nothing is saved |
+| 5 | GET | `/recognitions/status` | Whether Brickognize answers: `available`. Separate from `/status`, because it goes out to the internet |
 | 6 | GET | `/missing` | Missing pieces of one set or all, and where else they are |
 | 6 | GET | `/missing/export?format=xml` or `csv` | File to download |
 | 6 | POST | `/transfers` | Move a piece from a set, or from "In più", to another set |
@@ -79,6 +80,22 @@ Three more pieces of a set, `POST /api/sets/7/counts`. With `"all": true` instea
 
 `actions` has what to add to the last actions of each set, `log` what to add to those of `/actions`. Both are empty for an undo, which has `undoneOperationId` instead. `tray` is what entered or left the tray, `parts` the numbers of the moved pieces across all the sets. `quantity` is what moved, `found` the new total. The sets have all the fields of `GET /sets`: `found` counts the normal pieces, `binPieces` also the spares.
 
+The photo is the body of `POST /api/recognitions`, a JPEG of at most 5 MB with `Content-Type: image/jpeg`. It is the only request that is not JSON. The answer:
+
+```json
+{
+  "proposals": [
+    { "variants": [
+      { "partNum": "3069b", "name": "Tile 1 x 2 with Groove", "imageUrl": "https://…", "inSets": true },
+      { "partNum": "3069a", "name": "Tile 1 x 2 without Groove", "imageUrl": "https://…", "inSets": false }
+    ] }
+  ],
+  "unknown": [{ "code": "[BrickLink code]", "name": "…", "imageUrl": "https://…" }]
+}
+```
+
+The pieces used by the sets to be sorted come first, then the order is the one of the recognizer. `unknown` has the codes with no piece in the catalog.
+
 ## Responses
 
 Errors contain a `code`. The Italian message is written by the web app.
@@ -88,6 +105,7 @@ Errors contain a `code`. The Italian message is written by the web app.
 | 201 | Saved. Contains `operationId` and the updated sets |
 | 200 | Nothing new to save: `requestId` already saved, or no piece missing (`operationId` is empty) |
 | 400 | Invalid data |
+| 400 `invalid_photo` | The photo is not a JPEG |
 | 404 | The set, piece or action does not exist |
 | 404 `catalog_empty` | The catalog has not been imported yet |
 | 409 `import_running` | An import is already running |
@@ -98,7 +116,7 @@ Errors contain a `code`. The Italian message is written by the web app.
 | 409 `piece_taken` | Someone else is already looking for this piece, in that set or in the list of all the sets |
 | 404 `person_not_found` | The name does not exist: the app asks for it again |
 | 409 `set_built` | The set is built and receives no pieces |
-| 503 `recognition_unavailable` | Brickognize does not answer |
+| 503 `recognition_unavailable` | Brickognize does not answer within 10 seconds, or answers with an error |
 
 ## Real time
 

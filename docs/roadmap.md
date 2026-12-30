@@ -116,13 +116,13 @@ Mockup names below are the titles of the frames in the mockups.
 
 **Goal:** find a piece without knowing its code.
 
-- [ ] Photo from the phone, reduced before sending
-- [ ] Brickognize behind a replaceable interface, with a 10-second timeout
-- [ ] BrickLink code mapping. A code that cannot be mapped is shown as unrecognized
-- [ ] Proposals with images, starting with the pieces in Davide's sets
-- [ ] Variants of the same mold side by side
-- [ ] Piece and color always confirmed by hand, then "Dove metterlo"
-- [ ] When the service does not answer, go straight to search with filters
+- [x] Photo from the phone, reduced before sending
+- [x] Brickognize behind a replaceable interface, with a 10-second timeout
+- [x] BrickLink code mapping. A code that cannot be mapped is shown as unrecognized
+- [x] Proposals with images, starting with the pieces in Davide's sets
+- [x] Variants of the same mold side by side
+- [x] Piece and color always confirmed by hand, then "Dove metterlo"
+- [x] When the service does not answer, go straight to search with filters
 
 **Mockups:** Foto del pezzo, Conferma il pezzo, Foto non disponibile.
 **Not included:** photos with several pieces, color recognition.

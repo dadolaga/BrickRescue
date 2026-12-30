@@ -72,9 +72,10 @@ The number printed in the LEGO instructions, such as `383201`, identifies piece 
 ### Brickognize
 
 - `POST https://api.brickognize.com/predict/parts/`, a multipart form with the photo in `query_image`. No key is needed.
-- The response has `items`, each with `id`, `name`, `img_url` and `score` from 0 to 1. By default proposals below 0.5 are dropped; `min_similarity_items` changes this.
+- The response has `items`, each with `id`, `name`, `img_url` and `score` from 0 to 1. By default proposals below 0.5 are dropped; `min_similarity_items` changes this. The app asks for 10 proposals from 0.25 up, because with a poor photo the right piece may be lower.
+- `GET https://api.brickognize.com/health/` says whether the service is up.
 - The documentation gives no request limit.
-- **Risk:** the documentation marks this address as deprecated and does not list a replacement. The code of the website mentions API keys and paid credits. Check again before phase 5.
+- **Risk:** the documentation marks this address as deprecated and does not list a replacement. The code of the website mentions API keys and paid credits. Checked again on 2026-12-30: same address, still deprecated, still no replacement and no key. If it stops working, only the photos stop.
 - **Recognition rate:** 8 photos of real pieces, 8 right at the first proposal. The right piece scored 0.80 to 0.88, the second proposal never more than 0.48. The answer took 0.4 to 0.8 seconds with photos of 3 to 4 MB.
 - **Limits of this test:** few photos, all of common shapes. Technic, printed pieces and mold variants were not tested.
 - **Suggested color:** right for 7 photos of 8. Green was taken for Dark Green, so the person must still confirm it.

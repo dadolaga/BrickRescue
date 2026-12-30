@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useStatus } from '../../api/queries';
+import { useRecognitionStatus, useStatus } from '../../api/queries';
 import { CatalogImport } from '../../components/CatalogImport';
 import { Icon } from '../../components/Icon';
 import { Loading, PageHeader, Problem } from '../../components/ui';
@@ -7,6 +7,7 @@ import { count, dateTime, number } from '../../i18n/format';
 
 export function StatusPage() {
   const { data: status, isError, error } = useStatus();
+  const photos = useRecognitionStatus().data?.available;
   return (
     <div className="page">
       <PageHeader title="Stato del server" />
@@ -22,6 +23,9 @@ export function StatusPage() {
             <Service name="Catalogo Rebrickable" ok={status.catalog !== null} text={status.catalog ? 'Pronto' : status.database ? 'Da scaricare' : 'Non disponibile'}>
               {status.catalog && <>{number(status.catalog.sets)} set e {number(status.catalog.parts)} tipi di pezzo. Aggiornato il {dateTime(status.catalog.importedAt)}</>}
             </Service>
+            <Service name="Brickognize" ok={photos} text={photos === undefined ? 'Controllo…' : photos ? 'Attivo' : 'Non risponde'}>
+              {photos === false ? 'Le foto non funzionano. Lista e filtri sì' : 'Riconosce i pezzi dalle foto'}
+            </Service>
           </ul>
           {status.database && <CatalogImport label={status.catalog ? 'Aggiorna il catalogo' : 'Scarica il catalogo'} />}
         </>
@@ -30,11 +34,11 @@ export function StatusPage() {
   );
 }
 
-function Service({ name, ok, text, children }: { name: string; ok: boolean; text: string; children: ReactNode }) {
+function Service({ name, ok, text, children }: { name: string; ok: boolean | undefined; text: string; children: ReactNode }) {
   return (
     <li>
       <b>{name}</b>
-      <span className={ok ? 'state ok' : 'state bad'}><Icon name={ok ? 'check' : 'warning'} size={20} />{text}</span>
+      <span className={ok ? 'state ok' : ok === false ? 'state bad' : 'state'}>{ok !== undefined && <Icon name={ok ? 'check' : 'warning'} size={20} />}{text}</span>
       <span>{children}</span>
     </li>
   );

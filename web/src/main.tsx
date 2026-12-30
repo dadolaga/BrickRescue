@@ -12,6 +12,7 @@ import { ChoosePage } from './features/check/ChoosePage';
 import { AddSetDialog } from './features/sets/AddSetDialog';
 import { RemoveSetDialog } from './features/sets/RemoveSetDialog';
 import { EditSetDialog } from './features/sets/EditSetDialog';
+import { PhotoPage } from './features/photo/PhotoPage';
 import { WhoPage } from './features/people/WhoPage';
 import { SearchPage } from './features/search/SearchPage';
 import { SetsPage } from './features/sets/SetsPage';
@@ -62,6 +63,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/cerca" element={<SearchPage />} />
             <Route path="/smista" element={<SortPage />}>
               <Route path="filtri" element={<FiltersDialog />} />
+              <Route path="foto" element={<PhotoPage />} />
               <Route path="pezzo/:partNum/:colorId" element={<WherePage />} />
             </Route>
             <Route path="/vassoio" element={<TrayPage />}>

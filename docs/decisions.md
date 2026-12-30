@@ -46,3 +46,6 @@
 | 2026-12-30 | `bin_number` stays in the database as an order number, never shown, as in the backend mockups |
 | 2026-12-30 | Several copies of the same set look the same, so the app adds "copia 1", "copia 2" after the number |
 | 2026-12-30 | Asked by Davide: in the tray on the phone a closed piece shows only the total. When open, it has a line for each set, with the quantity in large bold type |
+| 2026-12-30 | The browser makes the photo smaller and draws it again, which removes the hidden data. The server removes them once more before sending, and does not save the photo |
+| 2026-12-30 | The other versions of a recognized piece are proposed too when a set needs one of them, because a photo cannot tell them apart. Versions are codes that differ only in the final letter |
+| 2026-12-30 | From a photo the color comes from the bag and is shown above the pieces: one tap confirms piece and color |

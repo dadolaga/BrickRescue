@@ -173,6 +173,15 @@ export interface SetPreviewResponse {
   sets: SetPreview[];
 }
 
+/** A piece that may be the one in the photo. `inSets`: a set to be sorted uses it, in some color. */
+export interface ProposedPart { partNum: string; name: string; imageUrl: string | null; inSets: boolean }
+
+/** `variants`: more than one when they are almost identical. `unknown`: codes with no piece in the catalog. */
+export interface Recognition {
+  proposals: { variants: ProposedPart[] }[];
+  unknown: { code: string; name: string; imageUrl: string | null }[];
+}
+
 export interface ImportState {
   running: boolean;
   step: 'downloading' | 'reading' | 'saving' | null;

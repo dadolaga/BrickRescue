@@ -1,5 +1,5 @@
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { Link, Outlet, useNavigate, useParams } from 'react-router';
+import { Link, Outlet, useLocation, useMatch, useNavigate, useParams } from 'react-router';
 import { partKey, setHere } from '../../api/live';
 import { useParts } from '../../api/queries';
 import type { Color, Part, PartList } from '../../api/types';
@@ -13,14 +13,17 @@ import { colorName } from '../../i18n/colors';
 import { number } from '../../i18n/format';
 import { compareNames, matches } from '../../i18n/search';
 import { searchText } from '../check/lists';
+import { clearPhoto } from '../photo/photo';
 import { clearSearch, setBag, setFilters, sizeOf, toFind, useFilters, type Filters } from './filters';
 import { Placed } from './Placed';
+import type { WhereState } from './WherePage';
 
 /** Phone and tablet: from the piece in the hand to its set. On the phone one thing at a time, on the tablet side by side. */
 export function SortPage() {
   const parts = useParts();
   const filters = useFilters();
-  const open = useParams().partNum !== undefined;
+  const photo = useMatch('/smista/foto') !== null;
+  const open = useParams().partNum !== undefined || photo;
   useEffect(() => { setHere(null, null); }, []);
 
   // On the phone the list disappears while looking at a piece: coming back, it must be where it was.
@@ -36,7 +39,7 @@ export function SortPage() {
         {parts.isError && !parts.data && <Problem error={parts.error} />}
         {parts.data && (parts.data.pieces.length === 0
           ? <p className="notice">Non hai set da smistare. <Link to="/set/aggiungi">Aggiungi un set</Link></p>
-          : known ? <Pieces list={parts.data} filters={filters} onOpen={() => { scroll.current = window.scrollY; }} />
+          : known ? <Pieces list={parts.data} filters={filters} open={open} onOpen={() => { scroll.current = window.scrollY; }} />
           : <Colors list={parts.data} />)}
       </div>
       <div className="sort-side">
@@ -49,7 +52,7 @@ export function SortPage() {
 }
 
 /** All the colors, those with the most pieces to find first. */
-function Colors({ list }: { list: PartList }) {
+export function Colors({ list }: { list: PartList }) {
   const totals = new Map<number, number>();
   for (const p of list.pieces) totals.set(p.colorId, (totals.get(p.colorId) ?? 0) + toFind(p));
   const colors = [...list.colors].sort((a, b) => (totals.get(b.id) ?? 0) - (totals.get(a.id) ?? 0) || a.id - b.id);
@@ -63,7 +66,7 @@ function Colors({ list }: { list: PartList }) {
 }
 
 /** The bag and the colors easily mixed up with it. */
-function ColorChips({ list, filters }: { list: PartList; filters: Filters }) {
+export function ColorChips({ list, filters }: { list: PartList; filters: Filters }) {
   const colors = new Map(list.colors.map((c) => [c.id, c]));
   const bag = colors.get(filters.bag!) ?? colors.get(filters.color!)!;
   return (
@@ -87,9 +90,12 @@ export function filterParts(list: PartList, { color, text, category, size }: Fil
   return exact.length > 0 || !query ? (exact.length > 0 ? exact : inColor) : inColor.filter((p) => matches(searchText(p, colors.get(p.colorId)), query));
 }
 
-function Pieces({ list, filters, onOpen }: { list: PartList; filters: Filters; onOpen: () => void }) {
+function Pieces({ list, filters, open, onOpen }: { list: PartList; filters: Filters; open: boolean; onOpen: () => void }) {
   const navigate = useNavigate();
   const opened = useParams();
+  // On the tablet the list stays beside the open page, which is replaced.
+  const here = useLocation().state as WhereState | null;
+  const state: WhereState = { back: open ? here?.back : 1 };
   const { color, text: typed, category, size } = filters;
   const text = useDeferredValue(typed.trim());
 
@@ -111,9 +117,10 @@ function Pieces({ list, filters, onOpen }: { list: PartList; filters: Filters; o
     <>
       <ColorChips list={list} filters={filters} />
       <div className="sort-search">
-        <input className="search" type="search" value={typed} placeholder="Nome, misura o codice" aria-label="Cerca un pezzo per nome, misura o codice" autoComplete="off" enterKeyHint="search"
+        <input className="search" type="search" value={typed} placeholder="Nome o misura" aria-label="Cerca un pezzo per nome, misura o codice" autoComplete="off" enterKeyHint="search"
           onChange={(e) => setFilters({ text: e.target.value })} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
         <Link className={active ? 'button primary' : 'button'} to="/smista/filtri" state={opensDialog}>Filtri{active > 0 && ` (${active})`}</Link>
+        <Link className="button primary camera" to="/smista/foto" replace={open} state={state} aria-label="Riconosci il pezzo con una foto" onClick={() => { onOpen(); clearPhoto(); }}><Icon name="camera" size={28} /></Link>
       </div>
       {active > 0 && (
         <div className="chips">
@@ -128,7 +135,7 @@ function Pieces({ list, filters, onOpen }: { list: PartList; filters: Filters; o
         return part && (
           <li key={key}><button type="button" aria-pressed={selected} onClick={() => {
             onOpen();
-            void navigate(`/smista/pezzo/${encodeURIComponent(part.partNum)}/${part.colorId}`, { replace: opened.partNum !== undefined, state: { fromList: true } });
+            void navigate(`/smista/pezzo/${encodeURIComponent(part.partNum)}/${part.colorId}`, { replace: open, state });
           }}>
             <Picture src={part.imageUrl} className="piece-photo" />
             <span className="sort-text"><b>{part.name}</b><span>{part.partNum}</span></span>
@@ -148,7 +155,7 @@ function Pieces({ list, filters, onOpen }: { list: PartList; filters: Filters; o
 }
 
 /** How many are to be found or, when none, what else the piece is good for. */
-function Need({ part }: { part: Part }) {
+export function Need({ part }: { part: Part }) {
   const count = toFind(part);
   if (count > 0) return <span className="sort-need"><b>{number(count)}</b>da trovare</span>;
   return <span className="sort-need">{part.tray > 0 && part.missing > 0 ? 'nel vassoio' : part.spares > 0 ? 'solo scorta' : part.minifigs > 0 ? 'minifigure' : <><Icon name="check" />completo</>}</span>;
