@@ -35,7 +35,7 @@ Several family members at the same time, on different devices: Android phone, ta
 
 ### Work on the same set together
 
-Two people check the same set from different devices while others work on something else. "Lo cerco io" tells the others who is looking for a piece.
+Two people check the same set from different devices while others work on something else. Whoever is on a piece keeps it, and the others see who is looking for it.
 
 ### Complete the sets
 

@@ -4,7 +4,8 @@ import type { SetSummary } from '../../api/types';
 import { CatalogImport } from '../../components/CatalogImport';
 import { Icon } from '../../components/Icon';
 import { opensDialog } from '../../components/Dialog';
-import { Credit } from '../../components/Layout';
+import { Credit, Me } from '../../components/Layout';
+import { SetPeople } from '../../components/people';
 import { Bin, Loading, PageHeader, Picture, Problem, Progress } from '../../components/ui';
 import { number, percent, setNumber } from '../../i18n/format';
 
@@ -18,6 +19,7 @@ export function SetsPage() {
     <div className="page">
       <PageHeader title="I miei set">
         {!noCatalog && !!sets.data?.length && <AddButton className="on-wide" />}
+        <div className="phone-only"><Me /></div>
       </PageHeader>
       {sets.isPending && <Loading />}
       {sets.isError && <Problem error={sets.error} />}
@@ -90,6 +92,7 @@ function SetRow({ set }: { set: SetSummary }) {
           <Link to={`/verifica/${set.id}`}>{set.name}</Link>
           <span>{setNumber(set.setNum)}<span className="on-card"> · {built ? 'montato, non riceve pezzi' : missing === 0 ? 'completo' : missing === 1 ? 'manca 1 pezzo' : `mancano ${number(missing)} pezzi`}</span></span>
         </span>
+        <SetPeople setId={set.id} />
       </span>
       <span className="cell-number" role="cell">{number(set.expected)}</span>
       <span className="cell-number" role="cell">{built ? 0 : number(missing)}</span>

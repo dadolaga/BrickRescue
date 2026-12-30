@@ -17,6 +17,8 @@ public sealed partial class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<OwnedSet> OwnedSets => Set<OwnedSet>();
     public DbSet<Operation> Operations => Set<Operation>();
     public DbSet<Movement> Movements => Set<Movement>();
+    public DbSet<Person> People => Set<Person>();
+    public DbSet<SearchClaim> SearchClaims => Set<SearchClaim>();
 
     /// <summary>One change at a time, until the end of the transaction. With few people this is enough.</summary>
     public Task LockChangesAsync(CancellationToken cancel) =>
@@ -63,6 +65,7 @@ public sealed partial class AppDbContext(DbContextOptions<AppDbContext> options)
             e.Property(o => o.Id).ValueGeneratedNever();
             e.Property(o => o.Type).HasConversion(LowerCase<OperationType>());
             e.HasIndex(o => o.UndoesOperationId).IsUnique();
+            e.HasOne<Person>().WithMany().HasForeignKey(o => o.PersonId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<Operation>().WithOne().HasForeignKey<Operation>(o => o.UndoesOperationId).OnDelete(DeleteBehavior.Restrict);
         });
         model.Entity<Movement>(e =>
@@ -80,6 +83,17 @@ public sealed partial class AppDbContext(DbContextOptions<AppDbContext> options)
                 t.HasCheckConstraint("ck_movement_kind", "kind IN ('normal', 'spare', 'minifig')");
                 t.HasCheckConstraint("ck_movement_quantity", "quantity <> 0");
             });
+        });
+
+        // The endpoint that adds people looks for the name ignoring case, inside the lock.
+        model.Entity<Person>().HasIndex(p => p.Name).IsUnique();
+        model.Entity<SearchClaim>(e =>
+        {
+            e.HasIndex(c => new { c.PersonId, c.PartNum, c.ColorId, c.OwnedSetId }).IsUnique().AreNullsDistinct(false);
+            e.HasOne<Person>().WithMany().HasForeignKey(c => c.PersonId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Part>().WithMany().HasForeignKey(c => c.PartNum).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Color>().WithMany().HasForeignKey(c => c.ColorId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(c => c.OwnedSet).WithMany().HasForeignKey(c => c.OwnedSetId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // PostgreSQL names: SetPart.PartNum becomes set_part.part_num.

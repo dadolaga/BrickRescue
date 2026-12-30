@@ -5,6 +5,8 @@ using Riordina.Api;
 using Riordina.Api.Catalog;
 using Riordina.Api.Counting;
 using Riordina.Api.Data;
+using Riordina.Api.Live;
+using Riordina.Api.People;
 using Riordina.Api.Sets;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,8 +19,11 @@ builder.Services.AddHttpClient<RebrickableFiles>(http =>
     http.Timeout = TimeSpan.FromMinutes(5);
     http.DefaultRequestHeaders.UserAgent.ParseAdd("riordina/1.0");
 });
-builder.Services.ConfigureHttpJsonOptions(o =>
-    o.SerializerOptions.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower, allowIntegerValues: false)));
+var enumsAsText = new JsonStringEnumConverter(JsonNamingPolicy.SnakeCaseLower, allowIntegerValues: false);
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(enumsAsText));
+builder.Services.AddSignalR().AddJsonProtocol(o => o.PayloadSerializerOptions.Converters.Add(enumsAsText));
+builder.Services.AddSingleton<Presence>();
+builder.Services.AddSingleton<LiveUpdates>();
 builder.Services.AddResponseCompression();
 
 var app = builder.Build();
@@ -39,7 +44,9 @@ var api = app.MapGroup("/api");
 api.MapCatalog();
 api.MapSets();
 api.MapCounting();
+api.MapPeople();
 api.MapFallback(() => Errors.NotFound("not_found"));
+app.MapHub<SortingHub>("/hubs/sorting");
 
 app.MapFallbackToFile("index.html", new StaticFileOptions
 {

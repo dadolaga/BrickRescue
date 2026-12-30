@@ -1,17 +1,37 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useState } from 'react';
-import { api, ApiError, errorMessage } from '../../api/client';
-import { updateSet } from '../../api/queries';
+import { useCallback, useMemo } from 'react';
+import { api, ApiError, errorMessage, isOffline } from '../../api/client';
+import { applied, applyChange, myRequests, pieceKey } from '../../api/live';
+import { meStore, setMe, useMe } from '../../api/me';
+import { useActions } from '../../api/queries';
 import { newRequestId } from '../../api/requestId';
-import type { OperationResponse, Piece, SetDetails } from '../../api/types';
+import { createStore, useStore } from '../../api/store';
+import type { Change, PieceRef, Piece, SetAction } from '../../api/types';
 
-export const pieceKey = (p: Pick<Piece, 'kind' | 'partNum' | 'colorId'>) => `${p.kind}/${p.partNum}/${p.colorId}`;
+/** A tap that the server has not answered yet. */
+interface Pending { id: string; setId: number; piece: PieceRef; delta: number; personId: number; at: string; undoes?: string }
 
-export interface Action { id: string; key: string; delta: number; label: string }
-interface Pending { id: string; key: string; delta: number }
+// Outside of the page, so that nothing is lost by going elsewhere while the network is down.
+const pendingStore = createStore<Pending[]>([]);
+const problemStore = createStore<{ setId: number; text: string } | null>(null);
+export const usePending = () => useStore(pendingStore);
 
-// Requests leave one at a time, in the order of the taps, even when the page changes in the meantime.
+// Requests leave one at a time, in the order of the taps.
 let queue: Promise<unknown> = Promise.resolve();
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** When the server does not answer it asks again, with the same `requestId`: the server never saves it twice. */
+async function sendUntilAnswered(path: string, body: object): Promise<Change> {
+  for (;;) {
+    try {
+      return await api<Change>('POST', path, body);
+    } catch (error) {
+      if (!isOffline(error)) throw error;
+      await wait(2000);
+    }
+  }
+}
 
 /**
  * Counts the pieces of a set. The number shown is what the server said plus the taps it has not answered yet:
@@ -19,70 +39,62 @@ let queue: Promise<unknown> = Promise.resolve();
  */
 export function useCounting(setId: number) {
   const client = useQueryClient();
-  const [pending, setPending] = useState<Pending[]>([]);
-  const [actions, setActions] = useStoredActions(setId);
-  const [problem, setProblem] = useState<string | null>(null);
+  const me = useMe();
+  const saved = useActions(setId).data;
+  const problem = useStore(problemStore);
+  // The event about a change can arrive before the answer: then the change is already in the numbers.
+  const pending = usePending().filter((p) => p.setId === setId && !applied.has(p.id));
 
-  const send = useCallback((id: string, key: string, delta: number, path: string, body: object, done: (r: OperationResponse) => void, failed: (error: unknown) => void) => {
-    setProblem(null);
-    setPending((all) => [...all, { id, key, delta }]);
-    const run = async () => {
+  const send = useCallback((tap: Pending, path: string, body: object) => {
+    problemStore.set(null);
+    myRequests.add(tap.id);
+    pendingStore.set([...pendingStore.get(), tap]);
+    queue = queue.then(async () => {
       try {
-        const response = await api<OperationResponse>('POST', path, { requestId: id, ...body });
-        // An older answer still on its way must not cover these numbers.
-        await client.cancelQueries({ queryKey: ['set', setId] });
-        await client.cancelQueries({ queryKey: ['sets'] });
-        client.setQueryData<SetDetails>(['set', setId], (d) => d && {
-          ...d,
-          pieces: d.pieces.map((p) => {
-            const news = response.pieces.find((n) => n.setId === setId && pieceKey(n) === pieceKey(p));
-            return news ? { ...p, found: news.found } : p;
-          }),
-        });
-        for (const set of response.sets) updateSet(client, set);
-        done(response);
+        applyChange(client, await sendUntilAnswered(path, { requestId: tap.id, personId: tap.personId, ...body }));
       } catch (error) {
-        failed(error);
-        setProblem(error instanceof ApiError && error.status === 0 ? 'Non salvato: il server non risponde. Il numero è tornato com’era.' : errorMessage(error));
-        void client.invalidateQueries({ queryKey: ['set', setId] });
-        void client.invalidateQueries({ queryKey: ['sets'] });
+        let text = errorMessage(error);
+        if (error instanceof ApiError && error.code === 'slot_taken') {
+          const other = client.getQueryData<SetAction[]>(['actions', setId])?.find((a) => a.personId !== tap.personId && pieceKey(a) === pieceKey(tap.piece));
+          const name = client.getQueryData<{ id: number; name: string }[]>(['people'])?.find((p) => p.id === other?.personId)?.name;
+          if (name) text = `${name} ha appena completato questo pezzo. Ho aggiornato i numeri.`;
+        }
+        if (error instanceof ApiError && error.code === 'person_not_found' && meStore.get()?.id === tap.personId) setMe(null);
+        problemStore.set({ setId, text });
+        for (const key of [['set', setId], ['actions', setId], ['sets']]) void client.invalidateQueries({ queryKey: key });
       } finally {
-        setPending((all) => all.filter((p) => p.id !== id));
+        pendingStore.set(pendingStore.get().filter((p) => p !== tap));
       }
-    };
-    queue = queue.then(run);
+    });
   }, [client, setId]);
 
-  const add = useCallback((piece: Piece, delta: number | 'all', shown: number, label: string) => {
-    const id = newRequestId();
-    const key = pieceKey(piece);
+  const add = useCallback((piece: Piece, delta: number | 'all', shown: number) => {
     const expected = delta === 'all' ? piece.quantity - shown : delta;
     if (expected === 0) return;
-    setActions((all) => [{ id, key, delta: expected, label }, ...all].slice(0, 30));
-    send(id, key, expected, `/sets/${setId}/counts`,
-      { partNum: piece.partNum, colorId: piece.colorId, kind: piece.kind, ...(delta === 'all' ? { all: true } : { delta }) },
-      (r) => setActions((all) => r.operationId === null
-        ? all.filter((a) => a.id !== id)
-        : all.map((a) => (a.id === id ? { ...a, delta: r.pieces[0]?.quantity ?? a.delta } : a))),
-      () => setActions((all) => all.filter((a) => a.id !== id)));
-  }, [send, setActions, setId]);
+    const { partNum, colorId, kind } = piece;
+    send({ id: newRequestId(), setId, piece: { partNum, colorId, kind }, delta: expected, personId: me.id, at: new Date().toISOString() },
+      `/sets/${setId}/counts`, { partNum, colorId, kind, ...(delta === 'all' ? { all: true } : { delta }) });
+  }, [send, setId, me.id]);
 
-  const undo = useCallback(() => {
-    const last = actions[0];
+  // Everybody's actions, the last one first, with those of this page before they are saved.
+  const actions = useMemo(() => {
+    const undone = new Set(pending.map((p) => p.undoes));
+    const mine = pending.filter((p) => !p.undoes).reverse()
+      .map((p): SetAction => ({ id: p.id, setId, personId: p.personId, ...p.piece, quantity: p.delta, createdAt: p.at }));
+    return [...mine, ...(saved ?? [])].filter((a) => !undone.has(a.id));
+  }, [pending, saved, setId]);
+
+  /** The last action of this person, also when it was done on another device. */
+  const last = actions.find((a) => a.personId === me.id);
+  const undo = () => {
     if (!last) return;
-    setActions((all) => all.filter((a) => a.id !== last.id));
-    // When the server refuses, the action can no longer be undone. When it does not answer, it can be tried again.
-    send(newRequestId(), last.key, -last.delta, `/operations/${last.id}/undo`, {}, () => {},
-      (error) => { if (!(error instanceof ApiError && error.status >= 400 && error.status < 500)) setActions((all) => [last, ...all]); });
-  }, [actions, send, setActions]);
+    send({ id: newRequestId(), setId, piece: { partNum: last.partNum, colorId: last.colorId, kind: last.kind }, delta: -last.quantity, personId: me.id, at: '', undoes: last.id },
+      `/operations/${last.id}/undo`, {});
+  };
 
-  return { pending, actions, add, undo, problem, clearProblem: useCallback(() => setProblem(null), []) };
-}
-
-/** The actions done on this device, kept until the browser tab is closed. */
-function useStoredActions(setId: number) {
-  const name = `actions-${setId}`;
-  const [actions, setActions] = useState<Action[]>(() => JSON.parse(sessionStorage.getItem(name) ?? '[]') as Action[]);
-  useEffect(() => sessionStorage.setItem(name, JSON.stringify(actions)), [name, actions]);
-  return [actions, setActions] as const;
+  return {
+    pending, actions, last, add, undo,
+    problem: problem?.setId === setId ? problem.text : null,
+    clearProblem: useCallback(() => problemStore.set(null), []),
+  };
 }

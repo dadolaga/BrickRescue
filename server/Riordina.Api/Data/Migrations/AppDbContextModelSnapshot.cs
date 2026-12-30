@@ -190,6 +190,10 @@ namespace Riordina.Api.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<int?>("PersonId")
+                        .HasColumnType("integer")
+                        .HasColumnName("person_id");
+
                     b.Property<string>("Type")
                         .IsRequired()
                         .HasColumnType("text")
@@ -200,6 +204,8 @@ namespace Riordina.Api.Data.Migrations
                         .HasColumnName("undoes_operation_id");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("PersonId");
 
                     b.HasIndex("UndoesOperationId")
                         .IsUnique();
@@ -306,6 +312,74 @@ namespace Riordina.Api.Data.Migrations
                     b.ToTable("part_alias");
                 });
 
+            modelBuilder.Entity("Riordina.Api.Data.Person", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("person");
+                });
+
+            modelBuilder.Entity("Riordina.Api.Data.SearchClaim", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ColorId")
+                        .HasColumnType("integer")
+                        .HasColumnName("color_id");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<int?>("OwnedSetId")
+                        .HasColumnType("integer")
+                        .HasColumnName("owned_set_id");
+
+                    b.Property<string>("PartNum")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("part_num");
+
+                    b.Property<int>("PersonId")
+                        .HasColumnType("integer")
+                        .HasColumnName("person_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ColorId");
+
+                    b.HasIndex("OwnedSetId");
+
+                    b.HasIndex("PartNum");
+
+                    b.HasIndex("PersonId", "PartNum", "ColorId", "OwnedSetId")
+                        .IsUnique();
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("PersonId", "PartNum", "ColorId", "OwnedSetId"), false);
+
+                    b.ToTable("search_claim");
+                });
+
             modelBuilder.Entity("Riordina.Api.Data.SetPart", b =>
                 {
                     b.Property<string>("SetNum")
@@ -385,6 +459,11 @@ namespace Riordina.Api.Data.Migrations
 
             modelBuilder.Entity("Riordina.Api.Data.Operation", b =>
                 {
+                    b.HasOne("Riordina.Api.Data.Person", null)
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Riordina.Api.Data.Operation", null)
                         .WithOne()
                         .HasForeignKey("Riordina.Api.Data.Operation", "UndoesOperationId")
@@ -409,6 +488,34 @@ namespace Riordina.Api.Data.Migrations
                         .HasForeignKey("PartNum")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Riordina.Api.Data.SearchClaim", b =>
+                {
+                    b.HasOne("Riordina.Api.Data.Color", null)
+                        .WithMany()
+                        .HasForeignKey("ColorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Riordina.Api.Data.OwnedSet", "OwnedSet")
+                        .WithMany()
+                        .HasForeignKey("OwnedSetId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("Riordina.Api.Data.Part", null)
+                        .WithMany()
+                        .HasForeignKey("PartNum")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Riordina.Api.Data.Person", null)
+                        .WithMany()
+                        .HasForeignKey("PersonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("OwnedSet");
                 });
 
             modelBuilder.Entity("Riordina.Api.Data.SetPart", b =>

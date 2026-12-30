@@ -86,6 +86,13 @@ public sealed class OwnedSet
     public CatalogSet? Set { get; set; }
 }
 
+/// <summary>A name chosen on entry, to know who did what. There are no passwords.</summary>
+public sealed class Person
+{
+    public int Id { get; set; }
+    public required string Name { get; set; }
+}
+
 public enum OperationType { Count, Undo }
 
 /// <summary>Something a person did. It is never changed or deleted: to undo it, another one is added.</summary>
@@ -94,6 +101,8 @@ public sealed class Operation
     /// <summary>The <c>requestId</c> sent by the client, so the same request is never saved twice.</summary>
     public Guid Id { get; set; }
     public OperationType Type { get; set; }
+    /// <summary>Empty for what was done before people had names.</summary>
+    public int? PersonId { get; set; }
     public DateTime CreatedAt { get; set; }
     public Guid? UndoesOperationId { get; set; }
 
@@ -114,6 +123,20 @@ public sealed class Movement
     public int ColorId { get; set; }
     public PieceKind Kind { get; set; }
     public int Quantity { get; set; }
+
+    public OwnedSet? OwnedSet { get; set; }
+}
+
+/// <summary>"Lo cerco io": the piece stays with this person also while they are on other pieces.</summary>
+public sealed class SearchClaim
+{
+    public int Id { get; set; }
+    public int PersonId { get; set; }
+    public required string PartNum { get; set; }
+    public int ColorId { get; set; }
+    /// <summary>Empty when the piece is looked for in all the sets.</summary>
+    public int? OwnedSetId { get; set; }
+    public DateTime ExpiresAt { get; set; }
 
     public OwnedSet? OwnedSet { get; set; }
 }

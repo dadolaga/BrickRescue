@@ -57,7 +57,7 @@ Each fact lives in one file. Link to it instead of repeating it. Keep `README.md
 - The assignment rule is a pure function, with no database or network access.
 - Quantities are computed from movements. Never edit or delete a movement: to undo, add the opposite ones.
 - Every change to pieces goes through the server, in a transaction, with a `requestId`.
-- "Lo cerco io" is a notice, not a lock.
+- While checking a set, a piece belongs to whoever has been on it for more than a second, or has pressed "Lo cerco io". The others cannot select it. Pieces already counted are never refused for this.
 - A person always confirms a piece recognized from a photo.
 - If a BrickLink code cannot be mapped, show it as unrecognized. Do not guess.
 - A removed set leaves with its pieces. Do not reassign them.

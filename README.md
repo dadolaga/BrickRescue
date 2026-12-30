@@ -30,7 +30,7 @@ The user interface is in Italian.
 
 ## Status
 
-The app runs: sets can be added and their pieces counted. Working together from several devices comes next.
+The app runs: sets can be added and their pieces counted, by several people at once. Sorting loose pieces into their containers comes next.
 
 ## Documentation
 

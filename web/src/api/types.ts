@@ -18,15 +18,43 @@ export interface SetSummary {
   hasInstructions: boolean;
   hasStickers: boolean;
   hasBox: boolean;
+  /** The higher one is the more recent. */
+  revision: number;
 }
 
 export type SetExtras = Pick<SetSummary, 'hasInstructions' | 'hasStickers' | 'hasBox'>;
 
-export interface OperationResponse {
+export interface PieceRef { partNum: string; colorId: number; kind: PieceKind }
+
+/** The answer to a change, and what the other devices receive about it. */
+export interface Change {
+  revision: number;
   operationId: string | null;
-  pieces: { setId: number; partNum: string; colorId: number; kind: PieceKind; quantity: number; found: number }[];
+  personId: number | null;
+  action: SetAction | null;
+  undoneOperationId: string | null;
+  removedSetId: number | null;
+  /** `quantity` is what has moved, `found` what there is now. */
+  pieces: (PieceRef & { setId: number; quantity: number; found: number })[];
   sets: SetSummary[];
 }
+
+export interface SetAction extends PieceRef {
+  id: string;
+  setId: number;
+  /** Empty for what was done before people had names. */
+  personId: number | null;
+  quantity: number;
+  createdAt: string;
+}
+
+export interface Person { id: number; name: string }
+
+/** A page open on some device. `holds`: nobody else can select that piece. */
+export interface OnlinePerson { pageId: string; personId: number; setId: number | null; piece: PieceRef | null; holds: boolean }
+
+/** "Lo cerco io". */
+export interface Claim { id: number; personId: number; setId: number | null; partNum: string; colorId: number }
 
 export interface Piece {
   partNum: string;
@@ -37,6 +65,8 @@ export interface Piece {
   quantity: number;
   found: number;
   imageUrl: string | null;
+  /** Of the last change applied by the browser. */
+  revision?: number;
 }
 
 export interface Color {
@@ -51,6 +81,8 @@ export interface SetDetails {
   minifigs: number;
   pieces: Piece[];
   colors: Color[];
+  /** Revision of the numbers when they were loaded. */
+  loadedRevision?: number;
 }
 
 export interface SetPreview {

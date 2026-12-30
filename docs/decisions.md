@@ -28,5 +28,10 @@
 | 2026-12-29 | The page that shows the pieces of a set and the one that counts them are the same: opening a set opens its check |
 | 2026-12-29 | Changing a set happens in the "Modifica" window, which also leads to "Togli il set" |
 | 2026-12-29 | While checking, pieces are grouped by color, starting from the color with the most pieces, and sorted by quantity inside each color. Search results start with the names that match the words typed |
-| 2026-12-29 | "Annulla l’ultima" undoes the actions done on that set in that browser tab, one at a time. The actions of other devices are not listed |
+| 2026-12-29 | Undo takes away the last action of that person on that set, whatever device it was done on. The list shows the actions of everybody |
 | 2026-12-29 | Keys for counting on PC, asked by Davide: `+`, `−`, `Enter`, `Tab` and `Ctrl+Z`. The buttons stay, and the keys are listed on screen |
+| 2026-12-29 | Phase 3 asked by Davide for the check page: always see what the others are doing and their numbers live |
+| 2026-12-29 | A name is required to use the app. Pieces counted before phase 3 stay without a name, shown as "Qualcuno", and are corrected with `−` |
+| 2026-12-29 | Presence and claims go to every device: with few people there is no need to separate them by set |
+| 2026-12-29 | Asked by Davide: after a second on a piece it belongs to that person and the others cannot select it. "Lo cerco io" is no longer only a notice |
+| 2026-12-30 | Arrow keys also move between the pieces on PC, asked by Davide |

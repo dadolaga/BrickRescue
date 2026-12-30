@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router';
 import { ApiError } from '../../api/client';
 import { previewQuery, useAddSet, usePreview, useSets } from '../../api/queries';
 import type { SetPreview, SetSummary } from '../../api/types';
+import { SetPeople } from '../../components/people';
 import { Bin, Loading, PageHeader, Picture, Problem } from '../../components/ui';
 import { number, percent, pieces, setNumber } from '../../i18n/format';
 import { matches, normalize } from '../../i18n/search';
@@ -95,6 +96,7 @@ function Choice({ set }: { set: SetSummary }) {
       <Bin number={set.binNumber} />
       <Picture src={set.imageUrl} className="set-thumb" />
       <span className="set-text"><b>{set.name}</b><span>{setNumber(set.setNum)}, {set.status === 'built' ? 'montato' : missing === 1 ? 'manca 1 pezzo' : `mancano ${number(missing)} pezzi`}</span></span>
+      <SetPeople setId={set.id} />
       {set.status === 'to_sort' && <b className="big-number">{percent(set.found, set.expected)}%</b>}
     </Link>
   );

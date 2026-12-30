@@ -70,12 +70,12 @@ Mockup names below are the titles of the frames in the mockups.
 
 **Goal:** work together without getting in each other's way.
 
-- [ ] Choose a name on entry, remembered on the device and changeable
-- [ ] SignalR: sets, percentages and counts updated on all devices
-- [ ] Names of the people working on the same set
-- [ ] "Lo cerco io", with expiry
-- [ ] Clear message when a place has already been taken
-- [ ] Automatic retry with the same `requestId` when the network drops
+- [x] Choose a name on entry, remembered on the device and changeable
+- [x] SignalR: sets, percentages and counts updated on all devices
+- [x] Names of the people working on the same set
+- [x] "Lo cerco io", with expiry
+- [x] Clear message when a place has already been taken
+- [x] Automatic retry with the same `requestId` when the network drops
 
 **Mockups:** Chi smista?, Verifica di un set, Posto già occupato.
 **Not included:** list of all sets, sorting.

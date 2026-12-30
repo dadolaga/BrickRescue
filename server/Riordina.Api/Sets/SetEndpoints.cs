@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Riordina.Api.Data;
+using Riordina.Api.Live;
 using Riordina.Domain;
 
 namespace Riordina.Api.Sets;
@@ -19,9 +21,10 @@ public static class SetEndpoints
 {
     public static void MapSets(this RouteGroupBuilder api)
     {
-        api.MapGet("/sets", async (AppDbContext db, CancellationToken cancel) => await db.SummariesAsync(null, cancel));
+        api.MapGet("/sets", async (AppDbContext db, LiveUpdates live, CancellationToken cancel) =>
+            await db.SummariesAsync(null, live.Current, cancel));
 
-        api.MapPost("/sets", async (AddSetRequest request, AppDbContext db, CancellationToken cancel) =>
+        api.MapPost("/sets", async (AddSetRequest request, AppDbContext db, LiveUpdates live, CancellationToken cancel) =>
         {
             if (string.IsNullOrWhiteSpace(request.SetNum) || request.Status is not { } status) return Errors.Invalid("invalid_data");
 
@@ -36,13 +39,12 @@ public static class SetEndpoints
             };
             db.OwnedSets.Add(set);
             await db.SaveChangesAsync(cancel);
-            await transaction.CommitAsync(cancel);
-            return Results.Created($"/api/sets/{set.Id}", await db.SummaryAsync(set.Id, cancel));
+            return Results.Created($"/api/sets/{set.Id}", await SaveAsync(db, live, transaction, set.Id, cancel));
         });
 
-        api.MapGet("/sets/{id:int}", async (int id, AppDbContext db, CancellationToken cancel) =>
+        api.MapGet("/sets/{id:int}", async (int id, AppDbContext db, LiveUpdates live, CancellationToken cancel) =>
         {
-            if (await db.SummaryAsync(id, cancel) is not { } set) return Errors.NotFound("set_not_found");
+            if (await db.SummaryAsync(id, live.Current, cancel) is not { } set) return Errors.NotFound("set_not_found");
 
             var found = (await db.BinContentsAsync(id, cancel)).ToDictionary(c => (c.PartNum, c.ColorId, c.Kind), c => c.Quantity);
             var pieces = (await db.SetParts.Where(p => p.SetNum == set.SetNum)
@@ -57,7 +59,7 @@ public static class SetEndpoints
             return Results.Ok(new SetDetails(set, minifigs, pieces, colors));
         });
 
-        api.MapPatch("/sets/{id:int}", async (int id, ChangeSetRequest request, AppDbContext db, CancellationToken cancel) =>
+        api.MapPatch("/sets/{id:int}", async (int id, ChangeSetRequest request, AppDbContext db, LiveUpdates live, CancellationToken cancel) =>
         {
             await using var transaction = await db.Database.BeginTransactionAsync(cancel);
             await db.LockChangesAsync(cancel);
@@ -72,11 +74,10 @@ public static class SetEndpoints
             set.HasStickers = request.HasStickers ?? set.HasStickers;
             set.HasBox = request.HasBox ?? set.HasBox;
             await db.SaveChangesAsync(cancel);
-            await transaction.CommitAsync(cancel);
-            return Results.Ok(await db.SummaryAsync(id, cancel));
+            return Results.Ok(await SaveAsync(db, live, transaction, id, cancel));
         });
 
-        api.MapDelete("/sets/{id:int}", async (int id, AppDbContext db, CancellationToken cancel) =>
+        api.MapDelete("/sets/{id:int}", async (int id, AppDbContext db, LiveUpdates live, CancellationToken cancel) =>
         {
             await using var transaction = await db.Database.BeginTransactionAsync(cancel);
             await db.LockChangesAsync(cancel);
@@ -84,8 +85,19 @@ public static class SetEndpoints
 
             set.RemovedAt = DateTime.UtcNow;
             await db.SaveChangesAsync(cancel);
+            var revision = live.Next();
             await transaction.CommitAsync(cancel);
+            live.Saved(new(revision, RemovedSetId: id));
             return Results.NoContent();
         });
+    }
+
+    private static async Task<SetSummary> SaveAsync(AppDbContext db, LiveUpdates live, IDbContextTransaction transaction, int id, CancellationToken cancel)
+    {
+        var revision = live.Next();
+        var set = (await db.SummaryAsync(id, revision, cancel))!;
+        await transaction.CommitAsync(cancel);
+        live.Saved(new(revision) { Sets = [set] });
+        return set;
     }
 }

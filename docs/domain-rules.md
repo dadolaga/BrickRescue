@@ -60,7 +60,11 @@ Compare percentages as whole numbers (`foundA × expectedB` against `foundB × e
 - "Ci sono tutti" and "Trovati tutti" are computed by the server from what is missing at that moment.
 - If someone else has taken the proposed place, the server saves nothing and answers with the new containers.
 - If only the order of the percentages has changed and the place is still free, the server accepts: the person has already put the piece where the app said.
-- "Lo cerco io" expires after 10 minutes without activity by that person on that piece.
+- While checking a set, whoever stays on a piece for more than a second is looking for it, and the others can no longer select it. If two people arrive together, the first one keeps it.
+- The piece is free again when that person moves to another one, leaves the page or loses the connection.
+- "Lo cerco io" keeps the piece also while that person is on other pieces.
+- Both expire after 10 minutes without activity by that person on that piece.
+- This is about choosing a piece, not about saving: what someone has already counted, for example while the network was down, is saved anyway if there is still place.
 
 ## Undo
 

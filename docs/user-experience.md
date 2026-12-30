@@ -48,7 +48,8 @@ The same card is used in "Cerca i pezzi" and "Verifica un set".
 | "Trovati tutti", or "Ci sono tutti" when checking a set | Adds all the missing ones |
 | Color buttons above the list | Show only that color |
 | Search bar | Filters by name or code |
-| "Annulla l'ultima" | Undoes your last action |
+| "Annulla la mia ultima" | Undoes your last action, not those of the others |
+| "Lo cerco io" | Keeps the piece for you also while you are on others |
 
 - Each card shows the image, name, color and code, how many are missing in large type, and how many have been marked.
 - When none are missing, the card turns green with a check mark and stays in place.
@@ -61,15 +62,28 @@ The keys act on the selected piece, with a blue border. A click on a card select
 |---|---|
 | `+`, `−` | Adds or removes 1 |
 | `Enter` | Marks all the missing ones and goes to the next piece that is not complete |
+| Arrows | Move between the pieces: left and right to the previous or next one, up and down to the row above or below |
 | `Tab`, `Shift+Tab` | Next or previous piece |
 | `Ctrl+Z` | Undoes the last action and goes back to that piece. While writing in the search bar it corrects the text |
 | A letter or a number | Starts a new search |
 
-From the search bar, `Enter` or `Tab` goes to the first piece to be found, without counting it.
+From the search bar, `Enter`, `Tab` or the down arrow goes to the first piece to be found, without counting it.
 
 ## Choosing the set to check
 
 On PC, "Verifica un set" opens with a field for the number or name. If the set is already there, `Enter` opens it. If not, `Enter` adds it as a set to be sorted and opens the check straight away.
+
+## Working together
+
+- On entry the app asks "Chi smista oggi?" and remembers the name on that device. "Cambia nome" is in the side menu, and on the phone in the circle at the top of "I miei set".
+- Each person has a color, the same on all devices.
+- The side menu shows who is connected and on which set. "I miei set" shows them on the row of the set.
+- While checking a set, "Su questo set" shows the piece each of the others is on, with its count changing live. On phone and tablet it is above the buttons at the bottom. Pressing it goes to that piece.
+- On the piece card, the others appear with their color and name. When they count, the card shows for a few seconds how many, for example "+3 Mamma".
+- After a second on a piece it is yours: for the others the card turns gray, its buttons stop working and they read "Lo cerca" and your name. `Tab`, `Enter` and the arrows skip it.
+- On phone and tablet you are on the last piece you touched or counted. Touching it again leaves it.
+- "Ultime azioni" lists what everybody did, with name and time. Many taps in a row on the same piece are one line.
+- When the network drops, a red notice says so. What is counted in the meantime is saved when it comes back, as long as the page stays open.
 
 ## Checking a set
 

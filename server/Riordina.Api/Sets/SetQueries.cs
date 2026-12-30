@@ -7,8 +7,9 @@ namespace Riordina.Api.Sets;
 /// <param name="Expected">Normal pieces the set needs.</param>
 /// <param name="Found">Normal pieces in the container, never more than needed.</param>
 /// <param name="BinPieces">All the pieces in the container, spares included.</param>
+/// <param name="Revision">The higher one is the more recent, see <see cref="Live.LiveUpdates"/>.</param>
 public sealed record SetSummary(int Id, string SetNum, string Name, int Year, string? ImageUrl, SetStatus Status, int? BinNumber,
-    int Expected, int Found, int BinPieces, bool HasInstructions, bool HasStickers, bool HasBox);
+    int Expected, int Found, int BinPieces, bool HasInstructions, bool HasStickers, bool HasBox, long Revision);
 
 /// <param name="Expected">How many of this piece the set needs.</param>
 public sealed record BinContent(int OwnedSetId, string PartNum, int ColorId, PieceKind Kind, int Quantity, int Expected);
@@ -33,18 +34,18 @@ public static class SetQueries
                     .Sum(p => p.Quantity)))
             .ToListAsync(cancel);
 
-    public static async Task<SetSummary?> SummaryAsync(this AppDbContext db, int id, CancellationToken cancel) =>
-        (await db.SummariesAsync(id, cancel)).SingleOrDefault();
+    public static async Task<SetSummary?> SummaryAsync(this AppDbContext db, int id, long revision, CancellationToken cancel) =>
+        (await db.SummariesAsync(id, revision, cancel)).SingleOrDefault();
 
     /// <summary>One set or all of them: first those to be sorted, by container, then the built ones.</summary>
-    public static async Task<List<SetSummary>> SummariesAsync(this AppDbContext db, int? id, CancellationToken cancel)
+    public static async Task<List<SetSummary>> SummariesAsync(this AppDbContext db, int? id, long revision, CancellationToken cancel)
     {
         var sets = await db.OwnedSets
             .Where(s => s.RemovedAt == null && (id == null || s.Id == id))
             .OrderBy(s => s.BinNumber == null).ThenBy(s => s.BinNumber).ThenBy(s => s.Id)
             .Select(s => new SetSummary(s.Id, s.SetNum, s.Set!.Name, s.Set.Year, s.Set.ImageUrl, s.Status, s.BinNumber,
                 db.SetParts.Where(p => p.SetNum == s.SetNum && p.Kind == PieceKind.Normal).Sum(p => p.Quantity),
-                0, 0, s.HasInstructions, s.HasStickers, s.HasBox))
+                0, 0, s.HasInstructions, s.HasStickers, s.HasBox, revision))
             .ToListAsync(cancel);
         var contents = (await db.BinContentsAsync(id, cancel)).ToLookup(c => c.OwnedSetId);
         return sets.ConvertAll(s => s with

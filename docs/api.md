@@ -1,6 +1,6 @@
 # API
 
-All endpoints are under `/api` and use JSON. Every change to pieces includes `requestId` and, from phase 3, `personId`.
+All endpoints are under `/api` and use JSON. Every change to pieces includes `requestId` and `personId`.
 
 ## Endpoints
 
@@ -13,8 +13,10 @@ All endpoints are under `/api` and use JSON. Every change to pieces includes `re
 | 1 | GET, PATCH, DELETE | `/sets/{id}` | Details; status and checkboxes; remove the set |
 | 2 | POST | `/sets/{id}/counts` | Add or remove pieces: `delta` or `all: true` |
 | 2 | POST | `/operations/{id}/undo` | Undo an action |
-| 3 | GET, POST | `/people` | Names; add a name |
-| 3 | PUT, DELETE | `/claims`, `/claims/{id}` | "Lo cerco io"; stop looking |
+| 3 | GET | `/sets/{id}/actions` | Last 30 actions of everybody on a set, without those undone |
+| 3 | GET, POST | `/people` | Names; add a name. A name that already exists gives back that person |
+| 3 | GET, PUT | `/claims` | Who is looking for what; "Lo cerco io", or make it last longer |
+| 3 | DELETE | `/claims/{id}` | Stop looking |
 | 4A | GET | `/parts` | Single list of the pieces of all sets |
 | 4A | GET | `/suggestions` | Containers for a piece, color and quantity |
 | 4A | POST | `/placements` | Record pieces put away |
@@ -51,20 +53,24 @@ POST /api/placements
 Three more pieces of a set, `POST /api/sets/7/counts`. With `"all": true` instead of `delta`, all the missing ones:
 
 ```json
-{ "requestId": "[UUID]", "partNum": "3001", "colorId": 4, "kind": "normal", "delta": 3 }
+{ "requestId": "[UUID]", "personId": 1, "partNum": "3001", "colorId": 4, "kind": "normal", "delta": 3 }
 ```
 
-`kind` is `normal` or `spare`. The undo needs only a new `requestId`. Both answer with the pieces and the sets as they are now:
+`kind` is `normal` or `spare`. The undo needs only a new `requestId` and `personId`. Both answer with the pieces and the sets as they are now:
 
 ```json
 {
+  "revision": 1798579142011,
   "operationId": "[UUID]",
+  "personId": 1,
+  "action": { "id": "[UUID]", "setId": 7, "personId": 1, "partNum": "3001", "colorId": 4, "kind": "normal", "quantity": 3, "createdAt": "2026-12-29T21:22:00Z" },
+  "undoneOperationId": null,
   "pieces": [{ "setId": 7, "partNum": "3001", "colorId": 4, "kind": "normal", "quantity": 3, "found": 5 }],
   "sets": [{ "id": 7, "expected": 366, "found": 129, "binPieces": 131 }]
 }
 ```
 
-`quantity` is what moved, `found` the new total. The sets have all the fields of `GET /sets`: `found` counts the normal pieces, `binPieces` also the spares.
+`action` is empty for an undo, which has `undoneOperationId` instead. `quantity` is what moved, `found` the new total. The sets have all the fields of `GET /sets`: `found` counts the normal pieces, `binPieces` also the spares.
 
 ## Responses
 
@@ -81,18 +87,25 @@ Errors contain a `code`. The Italian message is written by the web app.
 | 409 `slot_taken` | The place is no longer free. From phase 4A it contains `newAllocations` |
 | 409 `already_moved` | Cannot remove or undo, the pieces are no longer there |
 | 409 `already_undone` | The action has already been undone |
+| 409 `not_yours` | The action was done by someone else |
+| 409 `piece_taken` | Someone else is already looking for this piece of the set |
+| 404 `person_not_found` | The name does not exist: the app asks for it again |
 | 409 `set_built` | The set is built and receives no pieces |
 | 503 `recognition_unavailable` | Brickognize does not answer |
 
 ## Real time
 
-From phase 3, SignalR on `/hubs/sorting`.
+SignalR on `/hubs/sorting`. Everybody receives every event.
 
 | Event | Content |
 |---|---|
-| `SetUpdated` | Counts and percentage of a set |
+| `SetUpdated` | The same content as the answer to a change of pieces. For a set added or changed only `sets` is filled in, for a set removed only `removedSetId` |
 | `TrayUpdated` | Tray changes, with the person and the pieces added, used for the notice |
-| `ClaimsChanged` | Who is looking for what |
-| `PeopleOnline` | Who is connected and on which set |
+| `ClaimsChanged` | Empty: ask `/claims` again |
+| `PeopleOnline` | Every open page: person, set, piece they are on, and `holds` when the others can no longer select it |
+
+The devices call `Here(pageId, personId, setId, piece)` when they connect and at every change of set or piece, and at every count. The server decides who holds a piece, so there is only one order of arrival.
+
+Answers and events can arrive in any order. Each has a `revision`, which follows the order of the commits, and every set has the one of its numbers: a lower one than what is on screen is ignored.
 
 After a reconnection the client reloads its data, because it may have missed events.

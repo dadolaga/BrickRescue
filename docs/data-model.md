@@ -29,7 +29,7 @@ Imported from Rebrickable.
 - `bin_number` is unique among the sets that are present and to be sorted. It is empty for built sets.
 - Found pieces are not a column: they are the sum of the movements.
 - From tray to container means two movements in the same operation: −4 `tray`, +4 `bin`.
-- `person` and `operation.person_id` are added in phase 3, when people choose a name. The column is empty for earlier operations.
+- `operation.person_id` is empty for what was counted before phase 3, when people had no name.
 - `operation.type` is `count` or `undo`. New types come with their phases.
 - No sum may become negative.
 
