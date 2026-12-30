@@ -37,7 +37,7 @@ public static class SetQueries
     public static async Task<SetSummary?> SummaryAsync(this AppDbContext db, int id, long revision, CancellationToken cancel) =>
         (await db.SummariesAsync(id, revision, cancel)).SingleOrDefault();
 
-    /// <summary>One set or all of them: first those to be sorted, by container, then the built ones.</summary>
+    /// <summary>One set or all of them: first those to be sorted, by order number, then the built ones.</summary>
     public static async Task<List<SetSummary>> SummariesAsync(this AppDbContext db, int? id, long revision, CancellationToken cancel)
     {
         var sets = await db.OwnedSets

@@ -75,7 +75,7 @@ public sealed class OwnedSet
     public int Id { get; set; }
     public required string SetNum { get; set; }
     public SetStatus Status { get; set; }
-    /// <summary>Empty when the set is built.</summary>
+    /// <summary>Order number, never shown. Empty when the set is built.</summary>
     public int? BinNumber { get; set; }
     public bool HasInstructions { get; set; }
     public bool HasStickers { get; set; }

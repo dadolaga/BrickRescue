@@ -28,7 +28,7 @@ function changeSets(sets: SetSummary[], change: Change): SetSummary[] {
     if (!old) next = [...next, set];
     else if (set.revision > old.revision) next = next.map((s) => (s === old ? set : s));
   }
-  // As the server does: by container, and the built ones last.
+  // As the server does: by order number, and the built ones last.
   return next.sort((a, b) => (a.binNumber === b.binNumber ? a.id - b.id : (a.binNumber ?? Infinity) - (b.binNumber ?? Infinity)));
 }
 
@@ -94,7 +94,7 @@ export function applyChange(client: QueryClient, change: Change) {
   for (const name of Object.keys(logs) as LogName[]) client.setQueryData<LogEntry[]>(['log', name], (entries) => entries && changeLog(entries, change, name));
   // A set added, removed or built changes what is needed of many pieces.
   if (!change.operationId && change.parts.length === 0) void client.invalidateQueries({ queryKey: ['parts'] });
-  // The containers of the tray depend on the percentages, so on every count.
+  // Where the tray pieces go depends on the percentages, so on every count.
   if (change.tray.length > 0 || client.getQueryData<TrayItem[]>(['tray'])?.length) refreshTray(client);
 }
 

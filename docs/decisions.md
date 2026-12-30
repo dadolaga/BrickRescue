@@ -42,3 +42,7 @@
 | 2026-12-30 | "Smista": name, size and code are searched from the list. The filters window has only size and type |
 | 2026-12-30 | Similar colors, containers and the assignment rule are computed by the server |
 | 2026-12-30 | Asked by Davide: in "Cerca i pezzi" pieces reach the tray only when going to another piece. Until then they are being counted, on that PC only |
+| 2026-12-30 | Asked by Davide, as in his new mockups: containers have no number. A set is recognized by its picture, name and number, and the second view of the tray is "Set" |
+| 2026-12-30 | `bin_number` stays in the database as an order number, never shown, as in the backend mockups |
+| 2026-12-30 | Several copies of the same set look the same, so the app adds "copia 1", "copia 2" after the number |
+| 2026-12-30 | Asked by Davide: in the tray on the phone a closed piece shows only the total. When open, it has a line for each set, with the quantity in large bold type |

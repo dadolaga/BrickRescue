@@ -16,7 +16,7 @@ import { searchText } from '../check/lists';
 import { clearSearch, setBag, setFilters, sizeOf, toFind, useFilters, type Filters } from './filters';
 import { Placed } from './Placed';
 
-/** Phone and tablet: from the piece in the hand to its container. On the phone one thing at a time, on the tablet side by side. */
+/** Phone and tablet: from the piece in the hand to its set. On the phone one thing at a time, on the tablet side by side. */
 export function SortPage() {
   const parts = useParts();
   const filters = useFilters();
@@ -40,7 +40,7 @@ export function SortPage() {
           : <Colors list={parts.data} />)}
       </div>
       <div className="sort-side">
-        {!open && <p className="sort-hint">{known ? 'Tocca il pezzo che hai in mano: qui appare il suo contenitore.' : 'Scegli il colore, poi tocca il pezzo che hai in mano.'}</p>}
+        {!open && <p className="sort-hint">{known ? 'Tocca il pezzo che hai in mano: qui appare il set in cui metterlo.' : 'Scegli il colore, poi tocca il pezzo che hai in mano.'}</p>}
         <Outlet />
         <Placed />
       </div>

@@ -26,7 +26,7 @@ Imported from Rebrickable.
 | `movement` | `id` PK, `operation_id`, `place` (`tray`, `bin`, `extra`), `owned_set_id` only for `bin`, `part_num`, `color_id`, `kind`, `quantity` not zero |
 | `search_claim` | `id` PK, `person_id`, `part_num`, `color_id`, `owned_set_id` empty when global, `expires_at` |
 
-- `bin_number` is unique among the sets that are present and to be sorted. It is empty for built sets.
+- `bin_number` is an order number, never shown: it breaks the last tie of the [assignment rule](domain-rules.md#assignment-rule) and keeps the list of sets in order. A set to be sorted gets the lowest free one. It is unique among the sets that are present and to be sorted. It is empty for built sets.
 - Found pieces are not a column: they are the sum of the movements.
 - From tray to container means two movements in the same operation: −4 `tray`, +4 `bin`.
 - `operation.person_id` is empty for what was counted before phase 3, when people had no name.

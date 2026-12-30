@@ -5,7 +5,8 @@ import { ApiError } from '../../api/client';
 import { previewQuery, useAddSet, usePreview, useSets } from '../../api/queries';
 import type { SetPreview, SetSummary } from '../../api/types';
 import { SetPeople } from '../../components/people';
-import { Bin, Loading, PageHeader, Picture, Problem } from '../../components/ui';
+import { useSetCode } from '../../components/sets';
+import { Loading, PageHeader, Picture, Problem } from '../../components/ui';
 import { number, percent, pieces, setNumber } from '../../i18n/format';
 import { matches, normalize } from '../../i18n/search';
 import { useDelayed } from '../sets/useDelayed';
@@ -59,7 +60,7 @@ export function ChoosePage() {
       {error !== null && looksNew && <Problem error={error}>{error instanceof ApiError && error.code === 'set_not_found'
         ? <>Nessun set con il numero <b>{typed}</b>. Controlla di averlo scritto bene.</> : undefined}</Problem>}
       {upToDate && preview.data?.sets.map((set) => (
-        <NewSet key={set.setNum} set={set} bin={preview.data.nextBinNumber} busy={add.isPending} onAdd={() => addAndOpen(set.setNum)} />
+        <NewSet key={set.setNum} set={set} busy={add.isPending} onAdd={() => addAndOpen(set.setNum)} />
       ))}
       {add.isError && <Problem error={add.error} />}
 
@@ -78,24 +79,23 @@ export function ChoosePage() {
   );
 }
 
-function NewSet({ set, bin, busy, onAdd }: { set: SetPreview; bin: number; busy: boolean; onAdd: () => void }) {
+function NewSet({ set, busy, onAdd }: { set: SetPreview; busy: boolean; onAdd: () => void }) {
   return (
     <div className="new-set">
       <Picture src={set.imageUrl} className="set-photo" />
-      <span className="set-text"><b>{set.name}</b><span>{setNumber(set.setNum)} · {set.year} · {pieces(set.expected)}</span><span>Non è ancora tra i tuoi set.</span></span>
-      <Bin number={bin} />
+      <span className="set-text"><b>{set.name}</b><span><b className="set-code">{setNumber(set.setNum)}</b> · {set.year} · {pieces(set.expected)}</span><span>Non è ancora tra i tuoi set.</span></span>
       <button type="button" className="button primary" disabled={busy} onClick={onAdd}>{busy ? 'Aggiungo…' : 'Aggiungi e verifica'}</button>
     </div>
   );
 }
 
 function Choice({ set }: { set: SetSummary }) {
+  const code = useSetCode();
   const missing = set.expected - set.found;
   return (
     <Link className="choice-row" to={`/verifica/${set.id}`}>
-      <Bin number={set.binNumber} />
       <Picture src={set.imageUrl} className="set-thumb" />
-      <span className="set-text"><b>{set.name}</b><span>{setNumber(set.setNum)}, {set.status === 'built' ? 'montato' : missing === 1 ? 'manca 1 pezzo' : `mancano ${number(missing)} pezzi`}</span></span>
+      <span className="set-text"><b>{set.name}</b><span><b className="set-code">{code(set)}</b> · {set.status === 'built' ? 'montato' : missing === 1 ? 'manca 1 pezzo' : `mancano ${number(missing)} pezzi`}</span></span>
       <SetPeople setId={set.id} />
       {set.status === 'to_sort' && <b className="big-number">{percent(set.found, set.expected)}%</b>}
     </Link>

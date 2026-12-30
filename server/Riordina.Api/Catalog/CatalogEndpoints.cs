@@ -9,7 +9,7 @@ namespace Riordina.Api.Catalog;
 public sealed record SetPreview(string SetNum, string Name, int Year, string? ImageUrl,
     int Expected, int Spares, int Minifigs, int Stickers, int OwnedCopies);
 
-public sealed record SetPreviewResponse(IReadOnlyList<SetPreview> Sets, int NextBinNumber);
+public sealed record SetPreviewResponse(IReadOnlyList<SetPreview> Sets);
 
 public sealed record CatalogStatus(DateTime ImportedAt, int Sets, int Parts);
 
@@ -59,9 +59,7 @@ public static partial class CatalogEndpoints
             if (sets.Count == 0)
                 return Errors.NotFound(await db.CatalogSets.AnyAsync(cancel) ? "set_not_found" : "catalog_empty");
 
-            var bins = await db.UsedBinsAsync(cancel);
-            return Results.Ok(new SetPreviewResponse(
-                [.. sets.OrderBy(s => s.SetNum.Length).ThenBy(s => s.SetNum, StringComparer.Ordinal)], BinNumbers.LowestFree(bins)));
+            return Results.Ok(new SetPreviewResponse([.. sets.OrderBy(s => s.SetNum.Length).ThenBy(s => s.SetNum, StringComparer.Ordinal)]));
         });
     }
 

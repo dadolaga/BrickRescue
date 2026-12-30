@@ -6,28 +6,22 @@ import { percent } from '../i18n/format';
 import { Icon } from './Icon';
 
 /** Title of a page, with the arrow to go back when it is not a main section. */
-export function PageHeader({ title, back, children }: { title: string; back?: string; children?: ReactNode }) {
+export function PageHeader({ title, note, photo, back, children }: { title: string; note?: string; photo?: ReactNode; back?: string; children?: ReactNode }) {
   return (
     <header className={back ? 'page-header inner' : 'page-header'}>
       {back && <Link className="back" to={back} aria-label="Indietro"><Icon name="back" /></Link>}
-      <h1>{title}</h1>
+      {photo}
+      <h1>{title}{note && <span>{note}</span>}</h1>
       {children}
     </header>
   );
 }
 
-/** The number written on the container, or a check mark when the set is built. */
-export function Bin({ number, size = 'medium' }: { number: number | null; size?: 'medium' | 'large' }) {
-  return number === null
-    ? <span className={`bin built ${size}`} role="img" aria-label="Montato"><Icon name="check" size={size === 'large' ? 34 : 26} /></span>
-    : <span className={`bin ${size}`} role="img" aria-label={`Contenitore ${number}`}>{number}</span>;
-}
-
-/** Image from Rebrickable, with a drawing in its place when it is missing. */
-export function Picture({ src, className }: { src: string | null; className: string }) {
+/** Image from Rebrickable, with a drawing in its place when it is missing. `label` is only for when no name is written next to it. */
+export function Picture({ src, className, label }: { src: string | null; className: string; label?: string }) {
   const [failed, setFailed] = useState<string | null>(null);
   return (
-    <span className={`picture ${className}`}>
+    <span className={`picture ${className}`} role={label && 'img'} aria-label={label} title={label}>
       {src && failed !== src
         ? <img src={src} alt="" loading="lazy" decoding="async" onError={() => setFailed(src)} />
         : <Icon name="brick" size={32} />}
@@ -42,10 +36,13 @@ export function StatusChoice({ value, onChange }: { value: SetStatus; onChange: 
     </button>
   );
   return (
-    <div className="choice" role="group" aria-label="Com’è adesso?">
-      {option('to_sort', 'Da smistare')}
-      {option('built', 'Montato')}
-    </div>
+    <>
+      <div className="choice" role="group" aria-label="Com’è adesso?">
+        {option('to_sort', 'Da smistare')}
+        {option('built', 'Montato')}
+      </div>
+      <p className="hint">{value === 'to_sort' ? 'I pezzi che trovate andranno anche in questo set.' : 'È completo: non riceve pezzi.'}</p>
+    </>
   );
 }
 

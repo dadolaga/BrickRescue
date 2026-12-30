@@ -54,7 +54,7 @@ public class AssignmentTests
         AssertGoes(AssignmentRule.Assign(1, [Set(A, 1000, 331, 1), Set(B, 1001, 332, 1)]), (B, PieceKind.Normal, 1));
 
     [Fact]
-    public void With_the_same_percentage_and_size_the_lowest_container_wins() =>
+    public void With_the_same_percentage_and_size_the_lowest_order_number_wins() =>
         AssertGoes(AssignmentRule.Assign(1, [Set(B, 100, 50, 1), Set(A, 100, 50, 1)]), (A, PieceKind.Normal, 1));
 
     [Fact]

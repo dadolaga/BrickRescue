@@ -3,6 +3,7 @@ import { useSets } from '../../api/queries';
 import type { LogEntry } from '../../api/types';
 import { Icon } from '../../components/Icon';
 import { useNames } from '../../components/people';
+import { Picture } from '../../components/ui';
 import { colorName } from '../../i18n/colors';
 import { number } from '../../i18n/format';
 import { Toast } from '../check/side';
@@ -29,11 +30,12 @@ export function Placed() {
 function Moved({ entry }: { entry: LogEntry }) {
   const sets = useSets().data;
   const first = entry.moves[0]!;
-  const bins = [...new Set(entry.moves.map((m) => (m.place === 'extra' ? 'In più' : sets?.find((s) => s.id === m.setId)?.binNumber ?? '–')))];
+  const places = [...new Set(entry.moves.map((m) => m.setId))].map((id) => sets?.find((s) => s.id === id));
   return (
     <span className="moved">
       <span>{number(entry.moves.reduce((sum, m) => sum + m.quantity, 0))} {first.name}, {colorName(first.colorName)}</span>
-      {bins.map((b) => <span key={b} className={typeof b === 'number' ? 'bin small' : 'bin small extra'}>{b}</span>)}
+      {places.map((set, i) => set ? <Picture key={set.id} src={set.imageUrl} className="moved-photo" label={set.name} />
+        : entry.moves.some((m) => m.place === 'extra') && <span key={`extra${i}`} className="moved-extra">In più</span>)}
     </span>
   );
 }

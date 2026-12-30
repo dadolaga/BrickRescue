@@ -5,7 +5,7 @@ import { useAddSet, usePreview } from '../../api/queries';
 import type { SetPreview, SetStatus } from '../../api/types';
 import { CatalogImport } from '../../components/CatalogImport';
 import { CloseButton, Dialog, DialogButtons } from '../../components/Dialog';
-import { Bin, Loading, Picture, Problem, StatusChoice } from '../../components/ui';
+import { Loading, Picture, Problem, StatusChoice } from '../../components/ui';
 import { count, number, pieces, setNumber } from '../../i18n/format';
 import { useDelayed } from './useDelayed';
 
@@ -47,16 +47,13 @@ export function AddSetDialog() {
           </div>
         )}
 
-        {set && preview.data && (
+        {set && (
           <>
             {set.ownedCopies > 0 && <p className="notice">Ne hai già {count(set.ownedCopies, 'copia', 'copie')}. Se continui ne aggiungi un’altra.</p>}
             <div className="field">
               <span className="label">Com’è adesso?</span>
               <StatusChoice value={status} onChange={setStatus} />
             </div>
-            {status === 'to_sort'
-              ? <div className="bin-hint"><Bin number={preview.data.nextBinNumber} size="large" /><p>Prepara un contenitore e scrivici sopra questo numero.</p></div>
-              : <div className="bin-hint"><Bin number={null} size="large" /><p>È completo: non riceve pezzi e non ha un contenitore.</p></div>}
             {add.isError && <Problem error={add.error} />}
           </>
         )}
@@ -87,7 +84,7 @@ function PreviewCard({ set, selected, onSelect }: { set: SetPreview; selected?: 
       <Picture src={set.imageUrl} className="set-photo" />
       <span className="set-text">
         <b>{set.name}</b>
-        <span>{setNumber(set.setNum)} · {set.year}</span>
+        <span><b className="set-code">{setNumber(set.setNum)}</b> · {set.year}</span>
         <span className="strong">{set.expected > 0 ? pieces(set.expected) : 'Elenco dei pezzi non disponibile'}</span>
         {extras.length > 0 && <span>Non contati: {extras.join(', ')}</span>}
       </span>

@@ -8,6 +8,7 @@ export interface SetSummary {
   year: number;
   imageUrl: string | null;
   status: SetStatus;
+  /** Never shown: it only keeps the sets in order. Empty when built. */
   binNumber: number | null;
   /** Normal pieces, the ones that count. */
   expected: number;
@@ -170,7 +171,6 @@ export interface SetPreview {
 
 export interface SetPreviewResponse {
   sets: SetPreview[];
-  nextBinNumber: number;
 }
 
 export interface ImportState {

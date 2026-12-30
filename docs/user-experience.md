@@ -21,7 +21,7 @@ The app must be fast and need no thinking. This is a requirement, not a finishin
 | UI name | Phone | Tablet | PC | Purpose |
 |---|---|---|---|---|
 | Chi smista? | Yes | Yes | Yes | Choose your name |
-| I miei set | Yes | Yes | Yes | Sets with percentage and container |
+| I miei set | Yes | Yes | Yes | Sets with picture, number and percentage |
 | Verifica un set | Yes | Yes | Yes | Count the pieces of one set |
 | Cerca i pezzi | No | No | Yes | Missing pieces of all sets |
 | Smista | Yes | Yes | No | Where the piece in your hand goes |
@@ -30,6 +30,10 @@ The app must be fast and need no thinking. This is a requirement, not a finishin
 | Stato del server | No | No | Yes | Services and catalog |
 
 Navigation is a bottom bar on the phone and a side menu on tablet and PC. "Vassoio" always shows how many pieces are in the tray.
+
+## How a set is shown
+
+A set is always recognized in the same way: its picture, its name and its number. No other number is written on the containers or on the screen. With several copies of the same set, the number is followed by which copy it is.
 
 ## Windows
 
@@ -93,7 +97,7 @@ On PC, "Verifica un set" opens with a field for the number or name. If the set i
 - The search bar stays on screen while scrolling. When the search or a filter changes, the list goes back to the first result.
 - After the colors come the spares, which can be counted, and the minifigure pieces, which are only listed.
 - On phone and tablet each piece is a row. The buttons at the bottom undo the last action and show only the missing pieces.
-- On PC a column on the right, also fixed while scrolling, shows container, percentage, checkboxes, last actions and undo.
+- On PC a column on the right, also fixed while scrolling, shows percentage, checkboxes, last actions and undo. The picture of the set is next to the title.
 - A built set shows its pieces without counting.
 
 ## Searching the pieces of all sets
@@ -111,20 +115,20 @@ On PC, "Verifica un set" opens with a field for the number or name. If the set i
 - After "Messo via" the list comes back where it was, with the same color and without search and filters.
 - Pieces that no set misses are at the bottom, with "solo scorta", "minifigure" or "completo". They can be opened too.
 - "Annulla l'ultimo" undoes the last piece put away by that person.
-- On the phone the list and the container take turns on the screen. On the tablet they are side by side, with the last pieces put away by everybody.
+- On the phone the list and the set take turns on the screen. On the tablet they are side by side, with the last pieces put away by everybody.
 
 ## Where to put a piece
 
-"Dove metterlo" shows the container number as large as possible. When the pieces are split between containers, it shows each container with its quantity.
+"Dove metterlo" shows the picture of the set as large as possible, with its name and number. When the pieces are split, it shows each set with its quantity.
 
-The containers on screen do not change on their own while the person is walking there. If the place has been taken in the meantime, the app saves nothing, says who took it and shows the new container.
+The sets on screen do not change on their own while the person is walking there. If the place has been taken in the meantime, the app saves nothing, says who took it and shows the new set.
 
 ## Tray
 
 - The main view, "Pezzi", lists pieces in order of arrival. New ones are at the bottom with a "Nuovo" label.
-- Tapping a piece shows how many to put in each container, with "Messi via" and "Correggi".
+- On phone and tablet a closed piece shows only how many there are in all. Tapping it opens a line for every set it goes to, with the quantity to put there in large bold type next to the picture, name and number of the set, and then "Messi via" and "Correggi".
 - The "Nuovo" label is only for pieces found by others. It disappears, on that device, when the piece is opened, or on PC when leaving the tray.
-- The second view, "Contenitori", groups the same pieces by container, and puts away all those of one container together.
+- The second view, "Set", groups the same pieces by set, and puts away all those of one set together.
 - On PC "Pezzi" is a table with everything already open.
 - "Annulla l'ultima" undoes the last thing that person put away or corrected.
 

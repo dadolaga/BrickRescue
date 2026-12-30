@@ -1,6 +1,7 @@
 namespace Riordina.Domain;
 
 /// <summary>A set to be sorted, and what it still needs of one piece.</summary>
+/// <param name="BinNumber">Its order number, for when everything else is tied.</param>
 /// <param name="Expected">Normal pieces of the whole set.</param>
 /// <param name="Found">Normal pieces already in its container.</param>
 /// <param name="Normal">Units of the piece still missing.</param>
@@ -48,7 +49,7 @@ public static class AssignmentRule
         }
     }
 
-    /// <summary>The highest percentage first, then the smallest set, then the lowest container.</summary>
+    /// <summary>The highest percentage first, then the smallest set, then the lowest order number.</summary>
     private static int Compare(SetNeed a, SetNeed b)
     {
         // Whole numbers: rounded percentages would make different sets look the same.

@@ -10,7 +10,7 @@
 | Missing | Expected − found |
 | To find | Sum of the missing pieces of all sets to be sorted − pieces in the tray, never below zero |
 | Percentage | Found ÷ expected, rounded down. It is 100% only when nothing is missing |
-| Container | Numbered box, one for each set to be sorted |
+| Container | Box of a set to be sorted. It has no number: people recognize it by the set, with its picture, name and number |
 | Tray | Single shared place for pieces that were found but not yet put away |
 | Extra ("In più") | Container for pieces that no set needs |
 
@@ -28,7 +28,7 @@ Only sets to be sorted take part. Built and removed sets do not.
 1. Candidates are the sets missing at least one unit of the piece.
 2. The highest percentage wins.
 3. If tied, the set with fewer expected pieces wins.
-4. If still tied, the lowest container number wins.
+4. If still tied, the lowest [order number](data-model.md#app-data) wins. People never see it.
 5. If there are more pieces than the winner needs, the rest goes to the next candidate, in the same order.
 6. For what is left, look for sets that list the piece as a spare not yet found, in the same order. Record it as a spare.
 7. For what is still left, if it is a minifigure piece, the app shows the sets whose minifigures still lack it and the person chooses, or says "In più". It is not counted.
@@ -60,7 +60,7 @@ A piece that is in no set to be sorted goes to "In più" without being recorded.
 
 - Every tap is saved as an addition or a removal, never as a total. If two people add 2 and 3, the result is +5. In "Cerca i pezzi" the taps on a piece are saved together when the person leaves it.
 - "Ci sono tutti" and "Trovati tutti" are computed by the server from what is missing at that moment.
-- If someone else has taken the proposed place, the server saves nothing and answers with the new containers.
+- If someone else has taken the proposed place, the server saves nothing and answers with the new places.
 - If only the order of the percentages has changed and the place is still free, the server accepts: the person has already put the piece where the app said.
 - While checking a set, whoever stays on a piece for more than a second is looking for it, and the others can no longer select it. If two people arrive together, the first one keeps it.
 - The same happens in "Cerca i pezzi", the list of all the sets. The two are separate: a piece held there can still be counted while checking a set.
@@ -78,10 +78,9 @@ A piece that is in no set to be sorted goes to "In più" without being recorded.
 
 ## Adding, building and removing a set
 
-- The same set can be owned in several copies, each with its own container.
-- A set to be sorted gets the lowest free container number.
-- When it becomes built, its container is freed and the set is complete.
-- When it goes back to being sorted, it gets a container and keeps its previous counts.
+- The same set can be owned in several copies, each with its own container. After the set number the app says which one it is, for example "7642, copia 2". Copies are numbered in the order they were added, so when one is removed the later ones move down by one.
+- When a set becomes built, it is complete.
+- When it goes back to being sorted, it keeps its previous counts.
 - When it is removed, it leaves the app with all its pieces. The tray and the other sets do not change. If it is added again, it starts from zero.
 
 ## Side effects to know about

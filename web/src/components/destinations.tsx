@@ -1,7 +1,7 @@
 import { useSets } from '../api/queries';
 import type { Allocation, SetSummary, Suggestion } from '../api/types';
 
-/** A container and how many pieces go there. Spares go in the same one as the others of their set. */
+/** A set, or "In più" when empty, and how many pieces go there, spares included. */
 export interface Destination { set: SetSummary | null; quantity: number; spares: number }
 
 export function useDestinations() {

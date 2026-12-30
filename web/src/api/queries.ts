@@ -78,7 +78,7 @@ export function useClaim(setId: number | null) {
 export const previewQuery = (number: string) => ({
   queryKey: ['preview', number],
   queryFn: () => api<SetPreviewResponse>('GET', `/catalog/sets/${encodeURIComponent(number)}`),
-  // The next free container can change at any time.
+  // Someone else may add a copy at any time.
   staleTime: 0,
 });
 
@@ -134,8 +134,8 @@ export function useRemoveSet() {
   });
 }
 
-/** Lowest container number that no set is using. The server decides, this is only what people see before saving. */
-export function useFreeBin() {
+/** Lowest order number that no set is using. The server decides, this only keeps the set in its place until it answers. */
+function useFreeBin() {
   const used = new Set(useSets().data?.map((s) => s.binNumber));
   let free = 1;
   while (used.has(free)) free++;

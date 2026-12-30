@@ -92,5 +92,5 @@ public class InventoryCatalogTests
     [InlineData(new[] { 1, 2, 3 }, 4)]
     [InlineData(new[] { 3, 1 }, 2)]
     [InlineData(new[] { 2 }, 1)]
-    public void Picks_the_lowest_free_container(int[] used, int expected) => Assert.Equal(expected, BinNumbers.LowestFree(used));
+    public void Picks_the_lowest_free_order_number(int[] used, int expected) => Assert.Equal(expected, BinNumbers.LowestFree(used));
 }

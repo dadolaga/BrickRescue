@@ -10,16 +10,16 @@ About 30 LEGO sets, some built and some taken apart, with the loose pieces mixed
 
 - **Checks a set.** Enter a set number, count the pieces you have, and see how complete it is and what is missing.
 - **Tells you what to look for.** One list shows the missing pieces of all sets together, starting with the most needed, and can be filtered by color.
-- **Tells you where a piece goes.** Pick the piece in your hand and the app shows the number of the container it belongs in.
+- **Tells you where a piece goes.** Pick the piece in your hand and the app shows the picture, name and number of the set it belongs to.
 - **Recognizes a piece from a photo.** Useful when you do not know what a piece is called.
 - **Lets several people work together.** One person finds pieces from the PC, another puts them away from the phone, and everyone sees the same numbers.
 - **Lists what to buy.** Missing pieces can be exported for BrickLink.
 
 ## How it works
 
-1. Add your sets by number. Each set that is not built gets a numbered container.
+1. Add your sets by number. Keep a box for each set that is not built.
 2. Find pieces, either by going through the list or by picking up a piece and looking it up.
-3. Put each piece in the container the app shows. When several sets need it, it goes to the one closest to completion.
+3. Put each piece with the set the app shows. When several sets need it, it goes to the one closest to completion.
 4. Watch the sets fill up, then look for or buy whatever is still missing.
 
 ## Where it runs
@@ -30,7 +30,7 @@ The user interface is in Italian.
 
 ## Status
 
-The app runs: sets can be added and their pieces counted, by several people at once. Sorting loose pieces into their containers comes next.
+The app runs: several people at once can add sets, count their pieces, look for the missing ones and put each piece with its set. Recognizing a piece from a photo comes next.
 
 ## Documentation
 

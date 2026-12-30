@@ -5,10 +5,11 @@ import { useChangeSet, useSet, useSets } from '../../api/queries';
 import type { Color, Piece, SetDetails, SetSummary } from '../../api/types';
 import { withMouse } from '../../components/device';
 import { opensDialog } from '../../components/Dialog';
-import { Bin, Extras, Loading, PageHeader, Picture, Problem, Progress, Swatch } from '../../components/ui';
+import { useSetCode } from '../../components/sets';
+import { Extras, Loading, PageHeader, Picture, Problem, Progress, Swatch } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { colorName } from '../../i18n/colors';
-import { count, number, percent, pieces as piecesText, setNumber } from '../../i18n/format';
+import { count, number, percent, pieces as piecesText } from '../../i18n/format';
 import { compareNames, matches } from '../../i18n/search';
 import { byQuantity, colorsBySize, searchText } from './lists';
 import { Keys, LastActions, People, Toast } from './side';
@@ -19,6 +20,7 @@ export function CheckPage() {
   const id = Number(useParams().id);
   const details = useSet(id);
   const sets = useSets();
+  const code = useSetCode();
   const removed = sets.isSuccess && !sets.isFetching && !sets.data.some((s) => s.id === id);
   useEffect(() => {
     setHere(id, null);
@@ -31,7 +33,8 @@ export function CheckPage() {
       {!details.data && (details.isError ? <Problem error={details.error} /> : <Loading />)}
       {details.data && (
         <>
-          <PageHeader title={details.data.set.name} back="/set">
+          <PageHeader title={details.data.set.name} note={code(details.data.set)} back="/set"
+            photo={details.data.set.status === 'to_sort' && <Picture src={details.data.set.imageUrl} className="header-photo" />}>
             <Link className="link on-pc" to="/verifica">Cambia set</Link>
             <Link className="link" to={`/verifica/${id}/modifica`} state={opensDialog}>Modifica</Link>
           </PageHeader>
@@ -175,7 +178,7 @@ function Check({ details: given }: { details: SetDetails }) {
         )}
         {minifigs.length > 0 && !filtered && (
           <PlainGroup title="Pezzi delle minifigure" pieces={minifigs} colors={colors}
-            note={`${count(details.minifigs, 'minifigura', 'minifigure')}. Vanno nel contenitore del set, ma non si contano.`} />
+            note={`${count(details.minifigs, 'minifigura', 'minifigure')}. Restano con il set, ma non si contano.`} />
         )}
       </div>
 
@@ -195,14 +198,12 @@ function Totals({ set, found }: { set: SetSummary; found: number }) {
   const missing = set.expected - found;
   return (
     <section className="totals" aria-label="Completamento">
-      <Bin number={set.binNumber} size="large" />
+      <Picture src={set.imageUrl} className="totals-photo" />
       <div>
         <p><b>{percent(found, set.expected)}%</b><span>{number(found)} di {number(set.expected)}</span></p>
         <Progress found={found} expected={set.expected} />
         <p className="totals-missing">{missing === 0 ? 'Non manca niente!' : missing === 1 ? 'Manca 1 pezzo' : `Mancano ${piecesText(missing)}`}</p>
       </div>
-      <Picture src={set.imageUrl} className="totals-photo" />
-      <span className="totals-number">Set {setNumber(set.setNum)} · {set.year}</span>
     </section>
   );
 }

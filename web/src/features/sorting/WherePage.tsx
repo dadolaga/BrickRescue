@@ -8,7 +8,8 @@ import type { Part, PlaceTaken, Suggestion } from '../../api/types';
 import { useDestinations, withChoice, type Destination } from '../../components/destinations';
 import { Icon } from '../../components/Icon';
 import { useNames } from '../../components/people';
-import { Bin, Loading, Picture, Problem } from '../../components/ui';
+import { useSetCode } from '../../components/sets';
+import { Loading, Picture, Problem } from '../../components/ui';
 import { colorName } from '../../i18n/colors';
 import { count, number, percent } from '../../i18n/format';
 import { clearSearch } from './filters';
@@ -33,13 +34,14 @@ function Where({ part, color }: { part: Part; color: string }) {
   const close = () => void (fromList ? navigate(-1) : navigate('/smista', { replace: true }));
   const nameOf = useNames();
   const sets = useSets().data;
+  const code = useSetCode();
   const destinations = useDestinations();
   const [quantity, setQuantity] = useState(1);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [taken, setTaken] = useState<PlaceTaken | null>(null);
 
-  // It does not follow the changes of the others: the person is already walking to that container. The server checks when saving.
+  // It does not follow the changes of the others: the person is already walking to that set. The server checks when saving.
   const query = useQuery({
     queryKey: ['suggestion', part.partNum, part.colorId, quantity],
     queryFn: () => api<Suggestion>('GET', `/suggestions?${new URLSearchParams({ partNum: part.partNum, colorId: String(part.colorId), quantity: String(quantity) })}`),
@@ -77,16 +79,18 @@ function Where({ part, color }: { part: Part; color: string }) {
   };
 
   const places = where ? destinations(where.allocations) : [];
-  const takenBin = sets?.find((s) => s.id === taken?.takenSetId)?.binNumber;
+  const takenSet = sets?.find((s) => s.id === taken?.takenSetId);
+  const goes = quantity === 1 ? 'Va' : 'Vanno';
+  const newTitle = places.some((d) => d.set && d.set !== takenSet) ? `${goes} in un altro set` : places.some((d) => !d.set) ? `${goes} in “In più”` : 'È cambiato il posto';
   return (
     <section className="where">
       <header className="page-header inner">
         <button type="button" className="back" aria-label="Indietro" onClick={close}><Icon name="back" /></button>
-        <h1>{taken ? 'Cambio di contenitore' : part.name}</h1>
+        <h1>{taken ? newTitle : part.name}</h1>
       </header>
       {taken && (
         <p className="notice where-taken"><Icon name="warning" />
-          <span>{taken.takenBy === null ? 'Il posto' : <><b>{nameOf(taken.takenBy)}</b> ha appena messo via gli ultimi pezzi che servivano: il posto</>} nel contenitore {takenBin ?? ''} non c’è più. Adesso vanno qui.</span>
+          <span>{taken.takenBy === null ? 'Non c’è più posto in' : <><b>{nameOf(taken.takenBy)}</b> ha appena messo via gli ultimi pezzi che servivano a</>} <b>{takenSet?.name ?? 'quel set'}</b>. {quantity === 1 ? 'Il tuo adesso va' : 'I tuoi adesso vanno'} qui.</span>
         </p>
       )}
       <div className="where-piece">
@@ -114,8 +118,8 @@ function Where({ part, color }: { part: Part; color: string }) {
             const set = sets?.find((s) => s.id === c.setId);
             return set && (
               <button key={c.setId} type="button" className="where-choice" disabled={!ready} onClick={() => void save(c.setId)}>
-                <Bin number={set.binNumber} size="large" />
-                <span><b>{set.name}</b>{c.quantity < where.toChoose && <span>Qui ne {c.quantity === 1 ? 'serve 1' : `servono ${number(c.quantity)}`}, gli altri vanno in “In più”</span>}</span>
+                <Picture src={set.imageUrl} className="choice-photo" />
+                <span><b>{set.name}</b><b className="set-code">{code(set)}</b>{c.quantity < where.toChoose && <span>Qui ne {c.quantity === 1 ? 'serve 1' : `servono ${number(c.quantity)}`}, gli altri vanno in “In più”</span>}</span>
               </button>
             );
           })}
@@ -132,27 +136,29 @@ function Where({ part, color }: { part: Part; color: string }) {
   );
 }
 
-/** One container, with its number as large as possible. */
+/** One set, with its picture as large as possible: it is how people recognize where to put the pieces. */
 function PlaceBlock({ place: { set, quantity, spares }, first, alone }: { place: Destination; first: boolean; alone: boolean }) {
+  const code = useSetCode();
   const onlySpares = spares === quantity;
   const it = quantity === 1 ? 'Mettilo' : 'Mettili';
   if (!set) {
     return (
       <div className="place extra">
+        <span className="place-photo" aria-hidden="true">+</span>
         <div><span>{alone ? it : `Mettine ${number(quantity)}`} in</span><b>In più</b><span>{alone ? 'Non serve a nessuno dei tuoi set.' : 'Non servono ad altri set.'}</span></div>
-        <span className="place-number" aria-hidden="true">+</span>
       </div>
     );
   }
   return (
     <div className={onlySpares ? 'place spare' : 'place'}>
+      <Picture src={set.imageUrl} className="place-photo" />
       <div>
-        <span>{onlySpares ? (quantity === 1 ? 'È la scorta del' : `${number(quantity)} sono la scorta del`) : `${alone ? it : `Mettine ${number(quantity)}`} nel contenitore`}</span>
+        <span>{onlySpares ? (quantity === 1 ? 'È una scorta di' : `${number(quantity)} sono la scorta di`) : `${alone ? it : `Mettine ${number(quantity)}`} in`}</span>
         <b>{set.name}</b>
-        <span>{onlySpares ? 'Va nel contenitore, ma non cambia la percentuale.'
+        <b className="set-code">{code(set)}</b>
+        <span>{onlySpares ? (quantity === 1 ? 'Tienila con il set, ma non cambia la percentuale.' : 'Tienile con il set, ma non cambiano la percentuale.')
           : <>{first ? 'È il più avanti' : 'Poi viene questo'}: {percent(set.found, set.expected)}%{spares > 0 && `. ${count(spares, 'è di scorta', 'sono di scorta')}`}</>}</span>
       </div>
-      <span className="place-number" aria-label={`Contenitore ${set.binNumber}`}>{set.binNumber}</span>
     </div>
   );
 }

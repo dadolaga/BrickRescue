@@ -51,7 +51,7 @@ BrickRescue/
     ├── public/fonts/       # Barlow, served by the app
     └── src/
         ├── api/            # client and types
-        ├── components/     # piece card, search bar, container
+        ├── components/     # piece card, search bar, set picture and number
         ├── features/       # sets, check, search, sorting, tray, photo, missing
         └── i18n/           # Italian dictionary for colors and categories
 ```

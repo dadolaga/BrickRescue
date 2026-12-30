@@ -8,7 +8,7 @@ All endpoints are under `/api` and use JSON. Every change to pieces includes `re
 |---|---|---|---|
 | 1 | POST | `/catalog/import` | Start the import in the background. Its progress is in `/status` |
 | 1 | GET | `/status` | State of the database, the catalog and, from phase 5, Brickognize |
-| 1 | GET | `/catalog/sets/{number}` | Preview and next free container. `60320` looks up `60320-1` and the other variants |
+| 1 | GET | `/catalog/sets/{number}` | Preview. `60320` looks up `60320-1` and the other variants |
 | 1 | GET, POST | `/sets` | List my sets; add a set |
 | 1 | GET, PATCH, DELETE | `/sets/{id}` | Details; status and checkboxes; remove the set |
 | 2 | POST | `/sets/{id}/counts` | Add or remove pieces: `delta` or `all: true` |
@@ -18,12 +18,12 @@ All endpoints are under `/api` and use JSON. Every change to pieces includes `re
 | 3 | GET, PUT | `/claims` | Who is looking for what; "Lo cerco io", or make it last longer |
 | 3 | DELETE | `/claims/{id}` | Stop looking |
 | 4A | GET | `/parts` | Single list of the pieces of all sets to be sorted, with their colors and the similar ones |
-| 4A | GET | `/suggestions?partNum=&colorId=&quantity=` | Containers for a piece, color and quantity |
+| 4A | GET | `/suggestions?partNum=&colorId=&quantity=` | Where to put a piece, by color and quantity |
 | 4A | POST | `/placements` | Record pieces put away |
 | 4A | GET | `/actions?type=place` | Last 30 actions of everybody of those types, without those undone. `type` can be repeated |
-| 4B | GET | `/tray` | Pieces in order of arrival, each with its containers |
+| 4B | GET | `/tray` | Pieces in order of arrival, each with the sets it goes to |
 | 4B | POST | `/tray/items` | Put pieces in the tray or take them out: `delta` or `all: true` |
-| 4B | POST | `/tray/placements` | From the tray to one or more containers. `items` has one or more pieces, each with its `allocations` |
+| 4B | POST | `/tray/placements` | From the tray to one or more sets. `items` has one or more pieces, each with its `allocations` |
 | 4B | POST | `/tray/corrections` | Quantity really seen in the tray |
 | 5 | POST | `/recognitions` | Photo, returns the proposals |
 | 6 | GET | `/missing` | Missing pieces of one set or all, and where else they are |
@@ -32,7 +32,7 @@ All endpoints are under `/api` and use JSON. Every change to pieces includes `re
 
 ## Example
 
-Six bricks split between two containers:
+Six bricks split between two sets:
 
 ```http
 POST /api/placements

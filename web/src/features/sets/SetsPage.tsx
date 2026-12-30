@@ -6,8 +6,9 @@ import { Icon } from '../../components/Icon';
 import { opensDialog } from '../../components/Dialog';
 import { Credit, Me } from '../../components/Layout';
 import { SetPeople } from '../../components/people';
-import { Bin, Loading, PageHeader, Picture, Problem, Progress } from '../../components/ui';
-import { number, percent, setNumber } from '../../i18n/format';
+import { useSetCode } from '../../components/sets';
+import { Loading, PageHeader, Picture, Problem, Progress } from '../../components/ui';
+import { number, percent } from '../../i18n/format';
 
 export function SetsPage() {
   const sets = useSets();
@@ -70,7 +71,7 @@ function SetList({ sets }: { sets: SetSummary[] }) {
       )}
       <div className="sets" role="table" aria-label="I miei set">
         <div className="sets-head" role="row">
-          {['Set', 'Contenitore', 'Pezzi', 'Mancano', 'Completamento', 'Azione'].map((name) => <span key={name} role="columnheader">{name}</span>)}
+          {['Set', 'Pezzi', 'Mancano', 'Completamento', 'Azione'].map((name) => <span key={name} role="columnheader">{name}</span>)}
         </div>
         {sets.map((set) => <SetRow key={set.id} set={set} />)}
       </div>
@@ -81,16 +82,16 @@ function SetList({ sets }: { sets: SetSummary[] }) {
 
 /** A row of a table on wide screens, a card on the others. The whole row opens the set. */
 function SetRow({ set }: { set: SetSummary }) {
+  const code = useSetCode();
   const missing = set.expected - set.found;
   const built = set.status === 'built';
   return (
     <div className={built ? 'set-row built' : 'set-row'} role="row">
-      <span className="cell-bin" role="cell"><Bin number={set.binNumber} /></span>
       <span className="cell-name" role="rowheader">
         <Picture src={set.imageUrl} className="set-thumb" />
         <span className="set-text">
           <Link to={`/verifica/${set.id}`}>{set.name}</Link>
-          <span>{setNumber(set.setNum)}<span className="on-card"> · {built ? 'montato, non riceve pezzi' : missing === 0 ? 'completo' : missing === 1 ? 'manca 1 pezzo' : `mancano ${number(missing)} pezzi`}</span></span>
+          <span><b className="set-code">{code(set)}</b><span className="on-card"> · {built ? 'montato, non riceve pezzi' : missing === 0 ? 'completo' : missing === 1 ? 'manca 1 pezzo' : `mancano ${number(missing)} pezzi`}</span></span>
         </span>
         <SetPeople setId={set.id} />
       </span>

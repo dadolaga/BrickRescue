@@ -12,7 +12,8 @@ import { withMouse } from '../../components/device';
 import { opensDialog } from '../../components/Dialog';
 import { Icon } from '../../components/Icon';
 import { useNames } from '../../components/people';
-import { Bin, Loading, PageHeader, Picture, Problem } from '../../components/ui';
+import { useSetCode } from '../../components/sets';
+import { Loading, PageHeader, Picture, Problem } from '../../components/ui';
 import { colorName } from '../../i18n/colors';
 import { number, pieces } from '../../i18n/format';
 import { Toast } from '../check/side';
@@ -20,14 +21,14 @@ import { openTray } from './arrivals';
 import { markSeen, useIsNew } from './seen';
 import { setSound, useSound } from './sound';
 
-/** Pieces that leave the tray, each with its containers. */
+/** Pieces that leave the tray, each with the sets it goes to. */
 type Leaving = { item: TrayItem; allocations: Allocation[] }[];
 
-/** Pieces found and to be put away: one by one, or container by container. */
+/** Pieces found and to be put away: one by one, or set by set. */
 export function TrayPage() {
   const tray = useTray();
   const sound = useSound();
-  const [byBin, setByBin] = useState(false);
+  const [bySet, setBySet] = useState(false);
   const { putAway, problem, clearProblem } = usePutAway();
   const undo = useLastActions('tray');
   const items = tray.data ?? [];
@@ -48,18 +49,18 @@ export function TrayPage() {
       {tray.isError && !tray.data && <Problem error={tray.error} />}
       {items.length > 0 && (
         <div className="tabs" role="group" aria-label="Vista">
-          <button type="button" aria-pressed={!byBin} onClick={() => setByBin(false)}>Pezzi</button>
-          <button type="button" aria-pressed={byBin} onClick={() => setByBin(true)}>Contenitori</button>
+          <button type="button" aria-pressed={!bySet} onClick={() => setBySet(false)}>Pezzi</button>
+          <button type="button" aria-pressed={bySet} onClick={() => setBySet(true)}>Set</button>
         </div>
       )}
-      {items.length > 0 && (byBin
-        ? <Bins items={items} onPutAway={putAway} onChoose={() => setByBin(false)} />
+      {items.length > 0 && (bySet
+        ? <BySet items={items} onPutAway={putAway} onChoose={() => setBySet(false)} />
         : <Pieces items={items} onPutAway={putAway} />)}
       {tray.data && items.length === 0 && (
         <section className="empty">
           <Icon name="check" size={56} />
           <h2>Il vassoio è vuoto</h2>
-          <p>I pezzi segnati in “Cerca i pezzi” dal PC appaiono qui, con il contenitore dove metterli.</p>
+          <p>I pezzi segnati in “Cerca i pezzi” dal PC appaiono qui, con il set in cui metterli.</p>
         </section>
       )}
       {undo.last && <button type="button" className="button small tray-undo" disabled={!undo.canUndo} onClick={() => void undo.undo()}><Icon name="undo" size={18} />Annulla l’ultima<span className="hint">{describe(undo.last.type, undo.last.moves)}</span></button>}
@@ -75,7 +76,7 @@ function describe(type: string, moves: { name: string; place: string; quantity: 
   return type === 'correct' ? `Correzione: ${what}` : `${number(-inTray.reduce((sum, m) => sum + m.quantity, 0))} messi via: ${what}`;
 }
 
-/** Takes the pieces off the list at once. If the server refuses they come back, with the new containers. */
+/** Takes the pieces off the list at once. If the server refuses they come back, with the new sets. */
 function usePutAway() {
   const client = useQueryClient();
   const nameOf = useNames();
@@ -91,8 +92,8 @@ function usePutAway() {
       let text = errorMessage(error);
       if (error instanceof ApiError && error.code === 'slot_taken') {
         const { takenBy, takenSetId } = error.body as PlaceTaken;
-        const bin = client.getQueryData<SetSummary[]>(['sets'])?.find((s) => s.id === takenSetId)?.binNumber;
-        text = `${takenBy === null ? 'Il posto' : `${nameOf(takenBy)} ha appena messo via gli ultimi pezzi che servivano: il posto`} nel contenitore ${bin ?? ''} non c’è più. Guarda dove vanno adesso.`;
+        const name = client.getQueryData<SetSummary[]>(['sets'])?.find((s) => s.id === takenSetId)?.name ?? 'quel set';
+        text = `${takenBy === null ? 'Non c’è più posto in' : `${nameOf(takenBy)} ha appena messo via gli ultimi pezzi che servivano a`} ${name}. Guarda dove vanno adesso.`;
       } else if (error instanceof ApiError && error.code === 'already_moved') text = 'Questi pezzi non sono più nel vassoio: qualcuno li ha già messi via.';
       setProblem(text);
       for (const key of ['parts', 'sets']) void client.invalidateQueries({ queryKey: [key] });
@@ -112,7 +113,7 @@ function without(item: TrayItem, quantity: number, leaving: Leaving): TrayItem {
 
 function Pieces({ items, onPutAway }: { items: TrayItem[]; onPutAway: (leaving: Leaving) => void }) {
   const isNew = useIsNew();
-  // The containers stay the same while a piece is open: the person is already walking there.
+  // The sets stay the same while a piece is open: the person is already walking there.
   const [open, setOpen] = useState<{ key: string; quantity: number; where: Suggestion } | null>(null);
   const toggle = (item: TrayItem) => {
     const key = partKey(item);
@@ -137,6 +138,7 @@ function PieceRow({ item, where, open, isNew, onToggle, onPutAway }: {
 }) {
   const destinations = useDestinations();
   const sets = useSets().data;
+  const code = useSetCode();
   const picture = <Picture src={item.imageUrl} className="piece-photo" />;
   const name = <span className="tray-name"><b>{item.name}</b><span>{colorName(item.colorName)}, {item.partNum}</span></span>;
   const label = isNew && <span className="new-label">Nuovo</span>;
@@ -149,8 +151,10 @@ function PieceRow({ item, where, open, isNew, onToggle, onPutAway }: {
       <div className="tray-where">
         {destinations(where.allocations).map((d) => (
           <p key={d.set?.id ?? 'extra'}>
-            {d.set ? <Bin number={d.set.binNumber} /> : <span className="bin extra" aria-hidden="true">+</span>}
-            <span><b>Mettine {number(d.quantity)}</b><span>{d.set?.name ?? 'In più'}{d.spares > 0 && (d.spares === d.quantity ? ', come scorta' : `, ${number(d.spares)} di scorta`)}</span></span>
+            <b className="tray-amount">{number(d.quantity)}</b>
+            {d.set ? <Picture src={d.set.imageUrl} className="tray-photo" /> : <span className="tray-photo extra" aria-hidden="true">+</span>}
+            <span><b>{d.set?.name ?? 'In più'}</b>
+              {d.set && <span><b className="set-code">{code(d.set)}</b>{d.spares > 0 && (d.spares === d.quantity ? ' · come scorta' : ` · ${number(d.spares)} di scorta`)}</span>}</span>
           </p>
         ))}
         {where.toChoose > 0 && (
@@ -158,7 +162,7 @@ function PieceRow({ item, where, open, isNew, onToggle, onPutAway }: {
             <p>{where.allocations.length > 0 ? `Gli altri ${number(where.toChoose)} possono` : 'Può'} essere di una minifigure. Scegli tu dove:</p>
             {where.choices.map((c) => {
               const set = sets?.find((s) => s.id === c.setId);
-              return set && <button key={c.setId} type="button" className="button small" onClick={() => onPutAway(withChoice(where, c.setId))}><Bin number={set.binNumber} />{set.name}</button>;
+              return set && <button key={c.setId} type="button" className="button small" onClick={() => onPutAway(withChoice(where, c.setId))}><Picture src={set.imageUrl} className="tray-photo" /><span>{set.name}<b className="set-code">{code(set)}</b></span></button>;
             })}
             <button type="button" className="button small" onClick={() => onPutAway(withChoice(where, null))}>Non lo so, in “In più”</button>
           </div>
@@ -172,30 +176,33 @@ function PieceRow({ item, where, open, isNew, onToggle, onPutAway }: {
   );
 }
 
-/** The same pieces by container, to put away everything that goes in one place. */
-function Bins({ items, onPutAway, onChoose }: { items: TrayItem[]; onPutAway: (leaving: Leaving) => void; onChoose: () => void }) {
+/** The same pieces by set, to put away everything that goes in one place. */
+function BySet({ items, onPutAway, onChoose }: { items: TrayItem[]; onPutAway: (leaving: Leaving) => void; onChoose: () => void }) {
   const sets = useSets().data;
-  const bins = new Map<number | null, Leaving>();
+  const code = useSetCode();
+  const groups = new Map<number | null, Leaving>();
   for (const item of items) {
     for (const setId of new Set(item.where.allocations.map((a) => a.setId))) {
       const allocations = item.where.allocations.filter((a) => a.setId === setId);
-      bins.set(setId, [...(bins.get(setId) ?? []), { item, allocations }]);
+      groups.set(setId, [...(groups.get(setId) ?? []), { item, allocations }]);
     }
   }
   const setOf = (id: number | null) => sets?.find((s) => s.id === id);
-  const order = [...bins].sort(([a], [b]) => (setOf(a)?.binNumber ?? Infinity) - (setOf(b)?.binNumber ?? Infinity));
+  // As in "I miei set", with "In più" last.
+  const position = (id: number | null) => (id === null ? Infinity : sets?.findIndex((s) => s.id === id) ?? 0);
+  const order = [...groups].sort(([a], [b]) => position(a) - position(b));
   const toChoose = items.reduce((sum, i) => sum + i.where.toChoose, 0);
   const amount = (allocations: Allocation[]) => allocations.reduce((sum, a) => sum + a.quantity, 0);
   return (
-    <div className="tray-bins">
+    <div className="tray-sets">
       {order.map(([setId, leaving]) => {
         const set = setOf(setId);
         const total = leaving.reduce((sum, l) => sum + amount(l.allocations), 0);
         return (
           <section key={setId ?? 'extra'}>
-            <header>
-              {set ? <Bin number={set.binNumber} size="large" /> : <span className="bin large extra" aria-hidden="true">+</span>}
-              <h2>{set?.name ?? 'In più'}<span>{pieces(total)}</span></h2>
+            <header className={set ? undefined : 'extra'}>
+              {set ? <Picture src={set.imageUrl} className="tray-photo" /> : <span className="tray-photo extra" aria-hidden="true">+</span>}
+              <h2>{set?.name ?? 'In più'}{set && <b className="set-code">{code(set)}</b>}<span>{pieces(total)} dal vassoio</span></h2>
             </header>
             <ul>{leaving.map(({ item, allocations }) => (
               <li key={partKey(item)}><Picture src={item.imageUrl} className="piece-photo" /><span className="tray-name"><b>{item.name}</b><span>{colorName(item.colorName)}, {item.partNum}</span></span><b className="tray-quantity">{number(amount(allocations))}</b></li>
@@ -206,8 +213,8 @@ function Bins({ items, onPutAway, onChoose }: { items: TrayItem[]; onPutAway: (l
       })}
       {toChoose > 0 && (
         <section>
-          <header><h2>Da scegliere<span>{pieces(toChoose)}</span></h2></header>
-          <p>Possono essere di una minifigure: scegli tu il contenitore.</p>
+          <header className="extra"><h2>Da scegliere<span>{pieces(toChoose)}</span></h2></header>
+          <p>Possono essere di una minifigure: scegli tu il set.</p>
           <button type="button" className="button" onClick={onChoose}>Vai ai pezzi</button>
         </section>
       )}

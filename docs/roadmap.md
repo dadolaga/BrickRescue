@@ -8,7 +8,7 @@ Each phase has one goal and does not anticipate later ones. Davide asks for a ph
 | 1 | Foundation and catalog | The app runs on the server, sets can be added and viewed |
 | 2 | Check a set | Count the pieces of a set and see what is missing |
 | 3 | Several people | Work together and see the same numbers |
-| 4A | Sorting | With a piece in hand, the app says which container it goes in |
+| 4A | Sorting | With a piece in hand, the app says which set it goes to |
 | 4B | Search and tray | One person finds pieces on the PC, another puts them away from the phone |
 | 5 | Photos | Take a photo of a piece and the app proposes what it is |
 | 6 | Missing pieces | BrickLink list and search in the other sets |
@@ -39,7 +39,7 @@ Mockup names below are the titles of the frames in the mockups.
 - [x] Catalog tables and `owned_set`, with migrations
 - [x] Catalog import with visible progress
 - [x] "I miei set" for phone and PC
-- [x] Add a set by number, with preview, status and container number
+- [x] Add a set by number, with preview and status
 - [x] Switch between built and to be sorted; remove with one confirmation
 - [x] Set page with images, colors, codes and quantities
 - [x] Italian dictionary for colors and categories
@@ -88,8 +88,8 @@ Mockup names below are the titles of the frames in the mockups.
 - [x] Single list of pieces, most needed first, chosen by bag color
 - [x] Similar colors side by side, chosen with one tap
 - [x] Filters by category, size, name and code. The size comes from the piece name
-- [x] "Dove metterlo" with a very large container number
-- [x] Several identical pieces at once, split between containers
+- [x] "Dove metterlo" with a very large picture of the set, its name and number
+- [x] Several identical pieces at once, split between sets
 - [x] Spares, minifigures and "In più"
 - [x] Tablet layout
 
@@ -103,8 +103,8 @@ Mockup names below are the titles of the frames in the mockups.
 - [x] PC: "Cerca i pezzi" for all sets, with the same piece card as the set check
 - [x] Pieces in the tray immediately removed from the ones to find
 - [x] "Lo cerco io" on the list of all sets
-- [x] Tray: list with new pieces at the bottom, containers on tap, "Messi via" and undo
-- [x] Tray: second view by container, and PC version
+- [x] Tray: list with new pieces at the bottom, sets on tap, "Messi via" and undo
+- [x] Tray: second view by set, and PC version
 - [x] Tray correction
 - [x] New pieces notice with sound, and number of pieces in the menu
 - [x] Tray updated in real time on all devices
