@@ -65,6 +65,7 @@ Files used: `sets`, `parts`, `part_categories`, `colors`, `inventories`, `invent
 - Pieces in the category named "Stickers" become `sticker`.
 - From the mappings, keep only the rows with `ext_system` equal to `BL`. `is_export` comes from `is_export_id` and marks the code to use in the BrickLink list. `color_alias` keeps only the export code.
 - Rows with the same set, piece, color and kind are added together.
+- Rebrickable does not generate all the files at the same moment. A part or color used by an inventory but not listed yet is kept with its number as the name, until a later import names it. More than 100 of them stop the import.
 - The import is a single transaction. If it fails, the previous catalog stays valid.
 - Sets, pieces and colors are added or updated, never deleted. A set that Rebrickable no longer lists keeps its pieces.
 - The import can be repeated without creating duplicates. Pieces and colors used by movements are never deleted.

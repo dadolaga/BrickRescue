@@ -53,3 +53,4 @@
 | 2026-12-30 | Chosen by Davide: pieces in the tray are not in the missing list nor in the BrickLink file |
 | 2026-12-30 | "Sposta" moves as many as possible at once. To move fewer, undo and count by hand |
 | 2026-12-30 | The CSV is made by the web app, so that colors are in Italian as on screen. It uses semicolons, for Excel in Italian |
+| 2026-12-30 | A few parts or colors missing from the Rebrickable lists no longer stop the catalog import |

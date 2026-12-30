@@ -18,6 +18,11 @@ public static class CatalogReader
 {
     private const string StickerCategory = "Stickers";
     private const string BrickLink = "BL";
+    private const string OtherCategory = "Other";
+    private const string UnknownColorRgb = "9BA19D";
+    // Rebrickable does not generate all the files at the same moment, so a few rows can point to
+    // something not listed yet. More than this means the files are really broken.
+    private const int MaxUnlisted = 100;
 
     public static CatalogData Read(string folder)
     {
@@ -27,7 +32,7 @@ public static class CatalogReader
             throw new InvalidDataException($"The category \"{StickerCategory}\" no longer exists.");
 
         var parts = RebrickableFiles.Read(folder, "parts", "part_num", "name", "part_cat_id")
-            .Select(r => new Part { PartNum = r["part_num"]!, Name = r["name"]!, Category = categories[r["part_cat_id"]!] })
+            .Select(r => new Part { PartNum = r["part_num"]!, Name = r["name"]!, Category = categories.GetValueOrDefault(r["part_cat_id"]!, OtherCategory) })
             .ToList();
         var colors = RebrickableFiles.Read(folder, "colors", "id", "name", "rgb", "is_trans")
             .Select(r => new Color { Id = Int(r, "id"), Name = r["name"]!, Rgb = r["rgb"]!, IsTrans = Bool(r, "is_trans") })
@@ -63,17 +68,36 @@ public static class CatalogReader
 
         // More than a million rows with few different texts: keeping one copy of each saves a lot of memory.
         var images = new Dictionary<string, string>();
+        var unlisted = 0;
         foreach (var r in RebrickableFiles.Read(folder, "inventory_parts", "inventory_id", "part_num", "color_id", "quantity", "is_spare", "img_url"))
         {
-            if (!partNums.TryGetValue(r["part_num"]!, out var partNum) || !colorIds.Contains(Int(r, "color_id")))
-                throw new InvalidDataException($"Inventory {r["inventory_id"]} uses an unknown part or color: {r["part_num"]}, {r["color_id"]}.");
+            // A part or color not listed yet is kept, so the set does not lose pieces. A later import names it.
+            if (!partNums.TryGetValue(r["part_num"]!, out var partNum))
+            {
+                partNum = r["part_num"]!;
+                partNums.Add(partNum, partNum);
+                parts.Add(new Part { PartNum = partNum, Name = partNum, Category = OtherCategory });
+                CheckUnlisted(++unlisted);
+            }
+            var colorId = Int(r, "color_id");
+            if (colorIds.Add(colorId))
+            {
+                colors.Add(new Color { Id = colorId, Name = $"Color {colorId}", Rgb = UnknownColorRgb, IsTrans = false });
+                CheckUnlisted(++unlisted);
+            }
             var image = Optional(r, "img_url");
             if (image is not null && !images.TryAdd(image, image)) image = images[image];
             inventories.AddLine(Int(r, "inventory_id"),
-                new InventoryLine(partNum, Int(r, "color_id"), Int(r, "quantity"), Bool(r, "is_spare"), image));
+                new InventoryLine(partNum, colorId, Int(r, "quantity"), Bool(r, "is_spare"), image));
         }
 
         return new CatalogData(sets, parts, colors, partAliases, colorAliases, inventories);
+    }
+
+    private static void CheckUnlisted(int count)
+    {
+        if (count > MaxUnlisted)
+            throw new InvalidDataException($"The inventories use more than {MaxUnlisted} parts or colors that are not listed.");
     }
 
     private static int Int(CsvReader row, string column) => int.Parse(row[column]!, CultureInfo.InvariantCulture);
