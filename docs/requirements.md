@@ -30,12 +30,12 @@ Several family members at the same time, on different devices: Android phone, ta
 
 1. Choose the color of the bag being emptied.
 2. Find the piece in the list, with filters or with a photo.
-3. The app shows the container number.
+3. The app shows the set it goes to, with its picture, name and number.
 4. Confirm and move on to the next piece.
 
 ### Work on the same set together
 
-Two people check the same set from different devices while others work on something else. "Lo cerco io" tells the others who is looking for a piece.
+Two people check the same set from different devices while others work on something else. Whoever is on a piece keeps it, and the others see who is looking for it.
 
 ### Complete the sets
 
@@ -54,7 +54,7 @@ See the missing pieces of one set or all sets, check whether other sets contain 
 | R7 | Undo the last action | 2 |
 | R8 | See everyone's changes in real time | 3 |
 | R9 | Mark a piece with "Lo cerco io" | 3 |
-| R10 | Know which container a piece goes in | 4A |
+| R10 | Know which set a piece goes to | 4A |
 | R11 | Filter by color, category, size, name and code | 4A |
 | R12 | See the missing pieces of all sets in one list, most needed first | 4B |
 | R13 | Put pieces in the tray and put them away from another device | 4B |

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Riordina.Domain/Riordina.Domain.csproj" />
+  <Project Path="Riordina.Api/Riordina.Api.csproj" />
+  <Project Path="Riordina.Tests/Riordina.Tests.csproj" />
+</Solution>

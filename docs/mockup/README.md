@@ -35,6 +35,10 @@ Anything left out is listed below.
 - `PcVassoio.dc.html` — PC: vassoio
 - `PcMancanti.dc.html` — PC: pezzi mancanti
 - `TabletSmista.dc.html` — Tablet: smista
+- `PcAggiungi.dc.html` — PC: aggiungi un set
+- `PcModifica.dc.html` — PC: modifica un set
+- `PcTogli.dc.html` — PC: togli un set
+- `PcCorreggi.dc.html` — PC: correggi il vassoio
 - `PcStato.dc.html` — PC: stato del server
 
 ### Backend
